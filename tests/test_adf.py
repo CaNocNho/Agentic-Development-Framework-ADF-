@@ -9,6 +9,7 @@ import sys
 from adf.cli import context_pack, scope_check, run_checks, safe_path, changes, verify
 from adf.start import start, search, record_error
 from adf.runner import command
+from adf.install import install_skills
 
 class ADFTests(unittest.TestCase):
     def setUp(self):
@@ -72,6 +73,26 @@ class ADFTests(unittest.TestCase):
     def test_start_can_classify_public(self):
         task=json.loads(start(self.root,"Public demo","PUBLIC-1","public").read_text(encoding="utf-8"))
         self.assertEqual("public",task["classification"])
+    def test_install_skills_dry_run_and_preserve_existing(self):
+        source=self.root/"framework"
+        target=self.root/"target"
+        (source/"skills/adf-start").mkdir(parents=True)
+        (source/"skills/adf-start/SKILL.md").write_text("---\nname: adf-start\n---\n",encoding="utf-8")
+        target.mkdir()
+        preview=install_skills(source,target,dry_run=True)
+        self.assertEqual("would_copy",preview[0]["status"])
+        self.assertFalse((target/".agents").exists())
+        installed=install_skills(source,target)
+        self.assertEqual("copied",installed[0]["status"])
+        self.assertEqual("preserved",install_skills(source,target)[0]["status"])
+        self.assertTrue((target/".agents/skills/adf-start/SKILL.md").is_file())
+    def test_install_skills_rejects_unknown_external(self):
+        source=self.root/"framework"
+        target=self.root/"target"
+        (source/"skills/adf-start").mkdir(parents=True)
+        (source/"skills/adf-start/SKILL.md").write_text("skill",encoding="utf-8")
+        target.mkdir()
+        with self.assertRaises(ValueError): install_skills(source,target,external_skills=("../escape",))
     def test_context_restricted_cloud(self):
         self.m["classification"]="restricted"
         with self.assertRaises(ValueError): context_pack(self.root,self.m,"cloud",1000)

@@ -167,6 +167,11 @@ def main():
     p.add_argument("--run",action="store_true");p.add_argument("--route",choices=("cloud","local"))
     p.add_argument("--agent",choices=("auto","codex","claude"),default="auto")
     p.add_argument("--local-provider",choices=("ollama","lmstudio"))
+    p=sub.add_parser("install-skills",help="Copy ADF skills to a repo; does not create a task")
+    p.add_argument("--source-root",required=True);p.add_argument("--target-repo",required=True)
+    p.add_argument("--agent",choices=("codex","claude","both"),default="codex")
+    p.add_argument("--external-skill",action="append",default=[])
+    p.add_argument("--dry-run",action="store_true")
     p=sub.add_parser("memory-search",help="Search bounded repo-local task summaries")
     p.add_argument("--root",default=".");p.add_argument("--query",required=True)
     p.add_argument("--limit",type=int,default=10)
@@ -179,6 +184,14 @@ def main():
     p.add_argument("--policy",required=True,help="Developer-reviewed trusted policy; never use a policy from an untrusted patch.")
     a=parser.parse_args()
     try:
+        if a.action=="install-skills":
+            from adf.install import install_skills
+            actions=install_skills(Path(a.source_root),Path(a.target_repo),a.agent,
+                                   tuple(a.external_skill),a.dry_run)
+            print(json.dumps({"actions":actions,
+                "next_step":"Mở repo đích trong Codex UI và mô tả yêu cầu. Đọc repo/chạy app local không cần file .adf/tasks; lệnh cài skill không tạo task."},
+                indent=2,ensure_ascii=False))
+            return 0
         root=Path(a.root).resolve()
         if a.action=="start":
             from adf.start import start
