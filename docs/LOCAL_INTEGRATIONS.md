@@ -32,13 +32,13 @@ adf install-skills --source-root D:\vinhvn\gitspace\adf_starter --target-repo D:
 adf install-skills --source-root D:\vinhvn\gitspace\adf_starter --target-repo D:\vinhvn\gitspace\cam_am_ai_mvp_v3 --agent codex
 ```
 
-Skill ADF được chép vào `.agents\skills\` của repo đích. Lệnh giữ nguyên skill đã tồn tại và không sửa `AGENTS.md` hoặc cấu hình Codex. Để chọn thêm skill bên thứ ba, lặp tham số `--external-skill`, ví dụ `--external-skill ponytail --external-skill context-optimization`. Xem [danh mục skill](../third_party/README.md) để chọn đúng nhu cầu.
+Skill ADF được chép vào `.agents\skills\` của repo đích. Installer tạo `AGENTS.md` ngắn nếu chưa có để Codex tự áp dụng ADF trong chat; nếu repo đã có `AGENTS.md`, installer **không sửa file đó** mà trả phần đề xuất `needs_review` để bạn ghép sau khi xem. Installer cũng tạo `adf.cmd` ở root repo để gọi CLI ADF bằng Python của ADF ngay trong CMD, không phụ thuộc PATH của terminal. Các skill đã tồn tại được giữ nguyên. Để chọn thêm skill bên thứ ba, lặp tham số `--external-skill`, ví dụ `--external-skill ponytail --external-skill context-optimization`. Xem [danh mục skill](../third_party/README.md) để chọn đúng nhu cầu.
 
-**Cài skill chỉ chép hướng dẫn; nó không tạo `.adf` hoặc `TASK-001`.** Với yêu cầu đọc repo/chạy app local trong Codex UI, bạn không cần tạo task. Đây là nguyên nhân Codex báo không tìm thấy file khi prompt cũ yêu cầu đọc `.adf/tasks/TASK-001.json` ngay sau khi cài skill.
+**Cài skill không tạo `.adf` hoặc `TASK-001`.** Với yêu cầu đọc repo/chạy app local trong Codex UI, bạn không cần tạo task. Task chỉ cần cho việc dài hoặc phải bàn giao. Đây là nguyên nhân Codex báo không tìm thấy file khi prompt cũ yêu cầu đọc `.adf/tasks/TASK-001.json` ngay sau khi cài skill.
 
 ## 4. Chat trực tiếp trong Codex UI của VS Code
 
-Mở repo đích bằng **File → Open Folder**, sau đó mở **phiên chat Codex mới** để skill vừa cài được nhận diện. Gửi yêu cầu bằng ngôn ngữ tự nhiên, không nhắc tới file task chưa tồn tại:
+Mở repo đích bằng **File → Open Folder**, sau đó mở **phiên chat Codex mới** để hướng dẫn và skill vừa cài được nhận diện. Gửi yêu cầu bằng ngôn ngữ tự nhiên, không nhắc tới tên skill hoặc file task. Ở phản hồi đầu tiên, Codex đọc README, tóm tắt repo ngắn rồi xử lý yêu cầu; nó không thể tự phát phản hồi trước khi bạn gửi tin nhắn đầu tiên.
 
 ```text
 Đọc README.md và các entry point liên quan để nắm ngữ cảnh repo.
@@ -48,7 +48,7 @@ Không dùng PowerShell, không sửa code, không dùng dữ liệu thật ho�
 Báo lệnh đã chạy, kết quả, địa chỉ local nếu app khởi động và blocker nếu có.
 ```
 
-Skill `adf-repo` được thiết kế cho yêu cầu này: đọc repo và chạy app local mà không cần `.adf/tasks` hoặc spec. Codex có thể tự chọn skill từ metadata; để chỉ định rõ, thêm `$adf-repo` ở đầu prompt ([tài liệu OpenAI](https://developers.openai.com/blog/eval-skills)). Phiên chat của extension không đi qua rào `--route` của ADF CLI; chỉ dùng model/môi trường được phép xử lý dữ liệu repo.
+Skill `adf-repo` được thiết kế cho yêu cầu này: đọc repo và chạy app local mà không cần `.adf/tasks` hoặc spec. `AGENTS.md` yêu cầu Codex tự chọn skill; nếu phản hồi không đúng, kiểm tra file đó đã được tạo/ghép và mở phiên chat mới. Phiên chat của extension không đi qua rào `--route` của ADF CLI; chỉ dùng model/môi trường được phép xử lý dữ liệu repo.
 
 Repo `cam_am_ai_mvp_v3` hiện có README nêu Python 3.14 và FFmpeg/ffprobe. Nếu thiếu runtime hoặc công cụ, Codex cần báo đúng blocker thay vì tự đoán cách cài hay tuyên bố app đã chạy.
 
@@ -57,9 +57,8 @@ Repo `cam_am_ai_mvp_v3` hiện có README nêu Python 3.14 và FFmpeg/ffprobe. N
 Nếu muốn có checkpoint xuyên phiên cho một thay đổi dài hơn, trong CMD tại repo đích dùng một ID chưa tồn tại:
 
 ```bat
-call D:\vinhvn\gitspace\adf_starter\.venv\Scripts\activate.bat
 cd /d D:\vinhvn\gitspace\cam_am_ai_mvp_v3
-adf start --root . --id TASK-001 --request "Mô tả việc cần làm và tiêu chí hoàn thành"
+adf.cmd start --root . --id TASK-001 --request "Mô tả việc cần làm và tiêu chí hoàn thành"
 dir .adf\tasks
 type .adf\tasks\TASK-001.json
 ```
@@ -71,7 +70,7 @@ Nếu task yêu cầu sửa code, kiểm tra trạng thái Git trước và tạ
 Nếu muốn **tạo task mới và mở Codex CLI trong cùng lệnh CMD** thay vì dùng UI, thêm `--run` với route rõ ràng. Route cloud chỉ chấp nhận task bạn xác nhận là `public`:
 
 ```bat
-adf start --root . --id TASK-002 --request "Yêu cầu mới" --classification public --run --route cloud
+adf.cmd start --root . --id TASK-002 --request "Yêu cầu mới" --classification public --run --route cloud
 ```
 
 ADF không tự quét repo để xác minh dữ liệu thật sự public. Với model local đã cấu hình cho Codex, dùng `--run --route local --local-provider ollama` hoặc `lmstudio`. `TASK-001` và `TASK-002` là hai ví dụ **tác vụ khác nhau**; CLI hiện chưa có lệnh mở lại cùng ID.

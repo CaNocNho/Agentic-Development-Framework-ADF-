@@ -37,7 +37,7 @@ py -3 -m adf.cli --help
 adf install-skills --source-root D:\vinhvn\gitspace\adf_starter --target-repo C:\duong-dan\repo-thu --agent codex --dry-run
 ```
 
-Xem kết quả `--dry-run` trước khi chạy lại lệnh cài skill mà không có tham số đó. Lệnh giữ nguyên skill đã tồn tại và không sửa cấu hình agent. Nếu repo đích có `AGENTS.md` hoặc `CLAUDE.md`, hãy ghép quy tắc cần thiết bằng tay.
+Xem kết quả `--dry-run` trước khi chạy lại lệnh cài skill mà không có tham số đó. Installer giữ nguyên skill đã có, tạo `AGENTS.md` ngắn nếu repo chưa có và tạo `adf.cmd` để gọi CLI từ CMD của repo đích. Nếu đã có `AGENTS.md`, installer trả phần ADF cần ghép để bạn duyệt, không ghi đè quy tắc hiện có. Mở phiên Codex UI mới sau khi cài; Codex sẽ đọc README và chọn skill khi bạn gửi yêu cầu đầu tiên. Việc nhỏ không cần task trong `.adf/`.
 
 ## Quy trình
 
