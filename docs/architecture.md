@@ -1,59 +1,69 @@
-# Architecture & pipeline
-## Logical view
+# Kiến trúc và luồng xử lý
+
+## Tổng quan logic
+
 ```mermaid
 flowchart TB
-    H[Developer / owner] --> S[Spec Kit: intent and change]
-    S --> G1{Approve intent}
-    G1 --> A[Architecture, impact and ADR]
-    A --> G2{Approve design and scope}
-    G2 --> T[Task plan + curated context]
-    K[Versioned business rules, skills, API references] --> T
-    T --> C[Claude Code or Codex: code and tests]
-    C --> V[Independent reviewer + executable checks]
-    V --> G3{Developer approves candidate}
-    G3 --> P[Protected PR / CI]
-    P --> G4{Human release approval}
-    G4 --> R[Release by authorized personnel]
-    V -->|Failure| C
-    R --> L[Lessons proposed; owner review]
+    H[Developer / chủ sở hữu] --> S[Spec Kit: yêu cầu và thay đổi]
+    S --> G1{Duyệt yêu cầu}
+    G1 --> A[Kiến trúc, ảnh hưởng và ADR]
+    A --> G2{Duyệt thiết kế và phạm vi}
+    G2 --> T[Kế hoạch việc + context đã chọn]
+    K[Quy tắc nghiệp vụ có phiên bản, skill, tài liệu API] --> T
+    T --> C[Claude Code hoặc Codex: code và test]
+    C --> V[Reviewer độc lập + kiểm tra chạy được]
+    V --> G3{Developer chấp nhận bản ứng viên}
+    G3 --> P[PR / CI được bảo vệ]
+    P --> G4{Con người duyệt phát hành}
+    G4 --> R[Người có quyền phát hành]
+    V -->|Không đạt| C
+    R --> L[Đề xuất bài học; chủ sở hữu review]
     L --> K
 ```
-## Data path
+
+## Đường đi của dữ liệu
+
 ```mermaid
 flowchart LR
-    Q[Request + classification] --> X{Approved environment?}
-    X -->|Public / approved| CL[Approved cloud agent]
-    X -->|Internal allowed| IL[Approved internal agent]
-    X -->|Restricted| LO[Approved isolated local/internal environment]
-    X -->|Unknown| STOP[Stop / classify]
-    CL --> F[Scoped retrieval]
+    Q[Yêu cầu + phân loại dữ liệu] --> X{Môi trường đã được phép?}
+    X -->|Public / được duyệt| CL[Agent cloud được phép]
+    X -->|Internal được phép| IL[Agent nội bộ được phép]
+    X -->|Restricted| LO[Môi trường local/nội bộ cô lập đã duyệt]
+    X -->|Chưa rõ| STOP[Dừng và phân loại]
+    CL --> F[Truy xuất đúng phạm vi]
     IL --> F
     LO --> F
-    F --> D[Relevant symbols, signed-off rules, exact API signatures]
-    D --> W[Code + tests in isolated workspace]
+    F --> D[Symbol liên quan, quy tắc đã xác nhận, chữ ký API chính xác]
+    D --> W[Code + test trong workspace riêng]
 ```
-Note: The sample CLI conservatively only permits restricted data on the local route. Organizations must explicitly approve any restricted internal deployment; local MCP does not make a cloud LLM local.
 
-## Source of truth
-- Approved spec defines observable behavior; architecture docs and ADRs define decisions.
-- Actual source, versioned API contracts and executable tests provide evidence of current behavior. Conflicts need developer resolution.
-- Archify/Mermaid are explanations, not actual dependency enforcement.
-- Dependency rules and integration/contract tests catch selected drift; absence of findings is not proof of total correctness.
-## Handoff
+CLI mẫu chỉ cho dữ liệu `restricted` đi qua route local. Tổ chức phải phê duyệt riêng môi trường nội bộ xử lý dữ liệu này. MCP chạy trên máy local không làm cho model cloud trở thành model local.
+
+## Nguồn thông tin có thẩm quyền
+
+- Spec đã duyệt xác định hành vi cần quan sát; tài liệu kiến trúc và ADR ghi các quyết định.
+- Source thực tế, API contract có phiên bản và test chạy được là bằng chứng của hành vi hiện tại. Khi chúng mâu thuẫn, developer quyết định cách xử lý.
+- Archify/Mermaid giúp giải thích, không tự cưỡng chế dependency.
+- Quy tắc dependency và test tích hợp/contract phát hiện một số sai lệch; không phát hiện lỗi không đồng nghĩa với đúng hoàn toàn.
+
+## Bàn giao
+
 ```mermaid
 sequenceDiagram
     participant H as Developer
-    participant C as Builder agent
-    participant V as Independent reviewer
-    participant CI as Protected CI
-    H->>C: Approved spec, scope, plan
-    C->>C: Implement and run targeted tests
-    C->>V: Base SHA, diff, acceptance criteria, evidence
-    V-->>H: Findings, repro and risk
-    H->>C: Approve fixes or return to plan
-    H->>CI: Submit candidate using human identity
-    CI-->>H: Required checks on exact candidate
-    H->>H: Approve merge/release using separate identity
+    participant C as Agent triển khai
+    participant V as Reviewer độc lập
+    participant CI as CI được bảo vệ
+    H->>C: Spec, phạm vi và kế hoạch đã duyệt
+    C->>C: Triển khai và chạy test liên quan
+    C->>V: Base SHA, diff, tiêu chí nghiệm thu, bằng chứng
+    V-->>H: Phát hiện, cách tái hiện và rủi ro
+    H->>C: Duyệt cách sửa hoặc quay lại kế hoạch
+    H->>CI: Gửi bản ứng viên bằng danh tính con người
+    CI-->>H: Gate bắt buộc trên đúng bản ứng viên
+    H->>H: Duyệt merge/phát hành bằng quyền riêng
 ```
-## Developer understanding view (each CR)
-Provide as links drilldown: system context -> components -> runtime sequence -> data transformations -> source paths/symbols -> tests/risks. Include before/after diagram only where changes matter. Unverified edges explicitly marked. Use Archify source JSON + validated HTML artifact from versioned model.
+
+## Cách developer xem một thay đổi
+
+Đi theo liên kết từ bối cảnh hệ thống → thành phần → trình tự chạy → biến đổi dữ liệu → đường dẫn/symbol trong code → test/rủi ro. Chỉ tạo sơ đồ trước/sau khi phần thay đổi cần giải thích. Đánh dấu rõ quan hệ chưa xác minh. Với Archify, lưu JSON nguồn và HTML đã validate từ model có phiên bản.

@@ -1,47 +1,53 @@
-# Agentic Development Framework (ADF) – Starter 0.2
-**Controlled vibe coding** for Claude Code + Codex, Windows-first, language-neutral. Date: 2026-12-27.
+# Agentic Development Framework (ADF) — Bản khởi đầu 0.2
 
-## What's runnable?
-- Standard-library Python CLI: curated local context pack; git scope audit; execute trusted configured checks; report tied to source snapshot. Local checks never authorize release.
-- Automated utility tests; synthetic scenario benchmark; portable skill source; setup script; contracts, profiles, diagrams, handoff/ADR/evidence templates.
-- CI recipes are examples; integrating organization-approved scanners and real project tests remains a required onboarding task. No autonomous commit/push/merge/deployment. No credentials or proprietary code included.
+ADF là khung làm việc cá nhân cho Claude Code và Codex, ưu tiên Windows và không phụ thuộc ngôn ngữ lập trình. ADF giúp làm rõ yêu cầu, giữ ngữ cảnh theo từng repo, giới hạn phạm vi sửa đổi và lưu bằng chứng kiểm tra. Các kiểm tra cục bộ không cấp quyền phát hành.
 
-## Windows quick start (PowerShell)
-For the personal CLI, install this package in an approved Python 3.10+
-environment with `python -m pip install -e .`, then run
-`adf start --root C:\path\to\repo --id TASK-001 --request "Build an MVP"`.
-It creates a repo-local `.adf/` task checkpoint. Add `--run --route cloud
---classification public` only for a repo you have classified public; for a
-local Codex provider use `--run --route local --local-provider ollama` (or
-`lmstudio`). See
-`docs/LOCAL_INTEGRATIONS.md` for the five local tool adapters and current
-third-party skill snapshots. External skills are opt-in during installation.
+## Bắt đầu nhanh với VS Code và Codex
 
-Requires Git, Python 3.10+, PowerShell; Node 18+ for Archify, uv for Spec Kit/Serena. Verify packages and pin approved releases before installing. Extract into a disposable folder.
+Đọc [hướng dẫn từng bước](docs/LOCAL_INTEGRATIONS.md) để cài ADF, gắn skill vào một repo khác và chạy tác vụ trong terminal của VS Code. Lệnh tối thiểu sau khi cài ADF:
+
+```powershell
+adf start --root . --id TASK-001 --request "Mô tả việc cần làm"
+```
+
+Lệnh này tạo bản ghi trong `.adf/` của repo đang mở. Nó chưa mở agent. Nếu muốn **tạo tác vụ mới và mở Codex CLI trong một lệnh**, thêm `--run` và khai báo route. `TASK-001` và `TASK-002` dưới đây là hai ví dụ thay thế nhau vì ID đã tạo không được ghi đè. Chỉ dùng ví dụ cloud sau nếu **toàn bộ nội dung agent có thể đọc trong repo** đã được bạn phân loại là public:
+
+```powershell
+adf start --root . --id TASK-002 --request "Tạo MVP" --classification public --run --route cloud
+```
+
+Với model cục bộ đã cấu hình cho Codex, dùng `--run --route local --local-provider ollama` hoặc `lmstudio`. `adf start` tự tìm Codex CLI trước, rồi Claude Code CLI. Phiên `--run` mở trong terminal; nó không tự tạo cuộc trò chuyện trong khung chat của VS Code.
+
+## Thành phần đã có
+
+- CLI Python dùng thư viện chuẩn: tạo tác vụ, tìm memory, ghi lỗi quan sát được, tạo gói context giới hạn dung lượng và chạy các kiểm tra đã cấu hình.
+- Skill ADF có thể cài vào từng repo; skill bên thứ ba nằm trong `third_party/skills/` và chỉ được cài khi bạn chọn.
+- Template cho thay đổi, ADR, bàn giao và bằng chứng; ví dụ CI và benchmark tình huống tổng hợp.
+- Năm nguồn công cụ được mô tả trong [bản đồ tích hợp](docs/LOCAL_INTEGRATIONS.md): Agent Skills, Archify, Mermaid, Serena và Spec Kit. ADF không tự cài hoặc chạy các công cụ đó.
+
+## Kiểm tra bản ADF
+
+Yêu cầu Git, PowerShell và Python 3.10 trở lên. Archify, Mermaid, Serena và Spec Kit có yêu cầu môi trường riêng trong hướng dẫn tích hợp.
+
 ```powershell
 py -3 -m unittest discover -s tests -v
 py -3 benchmarks/run_examples.py
 py -3 -m adf.cli --help
-.\Install-Skills.ps1 -TargetRepo C:\path\to\sandbox-repo -Agent both -WhatIf
-# After inspecting the copies, rerun without -WhatIf.
+.\Install-Skills.ps1 -TargetRepo C:\duong-dan\repo-thu -Agent codex -WhatIf
 ```
-The installer copies ADF skills by default; use `-ExternalSkills` to select reviewed third-party skill snapshots. It never overwrites existing skills or modifies settings. In a repo with existing AGENTS.md/CLAUDE.md, merge relevant rules manually (do not replace).
 
-For a new target repository, copy `adf/`, `templates/`, `profiles/` and appropriate docs. Prefer an owner-maintained central tool invocation rather than accepting policy/scripts from an untrusted PR. Create a change manifest outside the tracked repo or in its ignored .adf directory; fill the base SHA (`git rev-parse HEAD`), scope, risk, classification, and explicit paths. The base must refer to the intended baseline.
-```powershell
-py -3 -m adf.cli context --root . --manifest .adf\CR-001.json --route local --max-bytes 24000
-py -3 -m adf.cli verify --root . --manifest .adf\CR-001.json --policy C:\trusted\policy.json
-```
-The context command prints selected complete UTF-8 files with hashes. It does not upload or tokenize, is deliberately conservative, and does not detect arbitrary sensitive contents. Review the entire output before any external transfer. Route labels enforce only declared classifications; all cloud transfers require organization approval. Avoid running commands selected by untrusted patches. Gate runner executes arbitrary **trusted configuration** executables; no security isolation. Use OS sandbox/VM and managed CI for actual enforcement, and never mount production credentials. Keep code/test logs and metadata in approved storage.
+Xem kết quả `-WhatIf` trước khi chạy lại lệnh cài skill mà không có tham số đó. Script giữ nguyên skill đã tồn tại và không sửa cấu hình agent. Nếu repo đích có `AGENTS.md` hoặc `CLAUDE.md`, hãy ghép quy tắc cần thiết bằng tay.
 
-## Workflow
-1. Classify change & data; pick risk. Establish clean baseline and isolate workspace.
-2. Spec Kit specify/clarify (or scoped bug-fix workflow); approve requirements.
-3. Inspect actual code via native search/symbol tools, Archify for visualization; record impacted consumers and material decisions in ADR. Approve approach/scope.
-4. Plan/tasks/analyze; implement via Claude or Codex. Load only needed skills.
-5. Run tests and impact-driven regression, static checks; independent read-only reviewer. Fix, rerun.
-6. Developer approves patch and submits it. CI checks exact commit; human-controlled merge/release. Document rollback.
-7. Propose knowledge edits; owner reviews. Do not auto-promote guessed rules.
+## Quy trình
 
-## Safe-by-default profile
-`profiles/policy.demo.json` intentionally blocks all missing standard/high checks rather than pretending they pass. For production add approved per-stack commands (verify actual versions, options, scanner rules), configure additional mandatory gates for small changes as policy demands, and enforce via protected CI. Exit-code semantics must enforce actual thresholds. Do not run a PR-modifiable runner/policy as the sole trusted check. Local results are unauthenticated evidence, not human signoff. Diffs outside declared scope or protected paths block the prototype; use manual review separately for intended protected changes. Git ignored files, local/remote side effects, ACLs, provenance, data classification assertions, dynamic language dependencies and agent behavior need additional controls.
+1. Phân loại dữ liệu và rủi ro; xác định trạng thái Git ban đầu và nhánh làm việc.
+2. Làm rõ yêu cầu bằng Spec Kit hoặc quy trình sửa lỗi; xác nhận tiêu chí nghiệm thu.
+3. Xem code và ảnh hưởng liên quan; dùng Archify/Mermaid khi sơ đồ giúp ích; ghi ADR cho quyết định quan trọng.
+4. Lập kế hoạch, chọn đúng skill, triển khai code và test trong phạm vi đã xác nhận.
+5. Chạy regression test và các kiểm tra bắt buộc; nhờ người review độc lập kiểm tra diff.
+6. Developer quyết định commit, push, merge và phát hành. CI kiểm tra đúng commit và lưu phương án rollback.
+7. Đề xuất bài học có bằng chứng; chỉ lưu thành quy tắc lâu dài sau khi developer duyệt.
+
+## Giới hạn cần biết
+
+`adf context` chỉ giới hạn **byte UTF-8 của các file được chọn**, không đo token và không tự phát hiện mọi bí mật. Xem toàn bộ đầu ra trước khi gửi ra ngoài. `adf verify` chạy lệnh từ cấu hình được tin cậy, không phải sandbox bảo mật; báo cáo cục bộ không thay thế CI được bảo vệ hay phê duyệt phát hành. Profile `profiles/policy.demo.json` chặn các kiểm tra bắt buộc còn thiếu theo mặc định. Hãy cấu hình lệnh test và gate thật cho từng repo trước khi dùng kết quả để bàn giao.

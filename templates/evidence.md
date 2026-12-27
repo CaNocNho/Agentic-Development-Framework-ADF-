@@ -1,13 +1,25 @@
-# Release candidate evidence (not approval)
-Commit SHA / build identity:
-Spec + requirement IDs:
-Changed behavior / unchanged invariants:
-Risk / impact / ADR references:
-Gate results: command, environment, exit code, report artifact
-Independent review: finding severity, path/line, repro, disposition
-Architecture diagram + changed dependencies:
-SBOM / vulnerability / license scan / secret scan:
-Migration test / rollback and owner:
-Acceptance criteria and UAT:
-Unresolved checks: BLOCK release
-Human approval: recorded in protected PR/CI; never inferred from markdown.
+# Bằng chứng bản ứng viên phát hành (không phải phê duyệt)
+
+Commit SHA / định danh bản build:
+
+Spec và ID yêu cầu:
+
+Hành vi đã đổi / bất biến cần giữ:
+
+Rủi ro / ảnh hưởng / ADR liên quan:
+
+Kết quả gate: lệnh, môi trường, exit code, artifact báo cáo:
+
+Review độc lập: mức độ phát hiện, đường dẫn/dòng, cách tái hiện, cách xử lý:
+
+Sơ đồ kiến trúc và dependency thay đổi:
+
+SBOM / scan lỗ hổng / license / bí mật:
+
+Test migration / rollback và chủ sở hữu:
+
+Tiêu chí nghiệm thu và UAT:
+
+Kiểm tra chưa xong: CHẶN phát hành:
+
+Phê duyệt của con người: lưu trong PR/CI được bảo vệ; không suy ra từ file Markdown.

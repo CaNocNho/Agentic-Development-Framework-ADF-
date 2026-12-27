@@ -1,32 +1,44 @@
-# Implementation specification — ADF 0.1 → 1.0
-## Requirements
-- R01: Agent-neutral workflow, Windows-first; install as repo-local skills for Claude/Codex without overwriting policy.
-- R02: Classify task type and risk; unknown data is restricted. Minimal process for small changes, full reviews for high risk.
-- R03: Spec Kit is primary intent source. One approved spec/plan; no duplicate competing workflow.
-- R04: Provide architecture walkthrough with precise source anchors, dependency and sequence; material change must receive human-approved ADR.
-- R05: Context uses allowlisted paths, optional native/LSP symbol retrieval, versioned domain knowledge, explicit missing info. Do not solve proprietary APIs by inference.
-- R06: Repo-specific commands and quality gates configured by owner. Absent or skipped mandatory check blocks handoff. Preserve evidence tied to exact candidate.
-- R07: Independent reviewer, fresh context, read-only and severity-based results; developer controls any gate override.
-- R08: No agent commit, push, merge, release, security overrides, or production credentials. External protected CI/PR owns release authorization.
-- R09: Developer-approved lesson promotion only; verified references and expiry/version.
-- R10: Benchmark across feature, fix, regression, refactor, architecture, proprietary API, release/security, and session handoff. No continuous token telemetry required.
-## Risk routing
-Small: localized known-pattern change, no API/schema/auth/config/dependency or shared behavior; targeted tests and standard project minimum gates.
-Standard: nontrivial feature/CR, existing integration change, multiple modules; design/scope approval, regression, independent review.
-High: data migration, access control, business-critical rules, dependency/architecture/public contract or release controls, performance-sensitive changes; require dedicated test/security/architecture gates and explicit owner approval, compatibility/rollback proof. Missing classification or impact escalates.
-## Acceptance
-A01: tests show scope and protected-file violations block; report has no release authorization.
-A02: local context rejects invalid route, missing/unknown classification, traversal, secret filename, and byte overflow. No automatic transfer. Test canary redaction and egress externally.
-A03: selected agent discovers skill metadata and follows approved scope; verify separately in real Claude/Codex.
-A04: sample PR with failed/missing gate cannot merge; rebase/change invalidates approvals; protected policy cannot be edited by agent. Validate on actual GitHub/GitLab tenant before production.
-A05: API hallucination fixture returns blocker when definition is absent; known signature correctly used. Hidden evaluator checks outputs; no model judge as sole verifier.
-A06: knowledge update cannot be accepted without external owner PR approval.
-## Roadmap
-P0 (included): portable source skills, docs, local utility and tests, scenario recipes.
-P1: Repo migration pilot; version-pinned install manifest; baseline/branch strategy; configure real native tools; CI-required check + identities; two agents manual handoff.
-P2: read-only knowledge/search service; add language adapters (JS/TS, Java, C/C++, Python, SQL); compile dependency graph with provenance and static tests; conformance and adversarial tests.
-P3: selective orchestration only after pilot completes; authenticated gate approval records and centrally maintained policy with version hash. Internal-only secure runner.
-## Implementation tasks
-T01 adopt repo with clean baseline and classify data; T02 configure spec extension/presets; T03 add ADR and architecture mapping; T04 define retrieval contract proof; T05 implement language adapters and trusted check policy; T06 CI protection; T07 run comparative benchmark on clean identical snapshots and hidden tests; T08 fix failures; T09 security review and release governance; T10 document onboarding.
-## Non-goals
-No auto release; no autonomous model routing of restricted code; no universal code graph guarantee; no permanent agent memory as authoritative requirements; no invented token savings.
+# Đặc tả triển khai — ADF 0.1 → 1.0
+
+## Yêu cầu
+
+- R01: Quy trình dùng được với nhiều agent, ưu tiên Windows; cài skill trong repo cho Claude/Codex mà không ghi đè chính sách hiện có.
+- R02: Phân loại loại việc và mức rủi ro; dữ liệu chưa rõ mặc định là `restricted`. Việc nhỏ dùng quy trình gọn; việc rủi ro cao cần review đầy đủ.
+- R03: Spec Kit là nguồn chính cho ý định thay đổi. Mỗi thay đổi có một spec/kế hoạch đã duyệt, không tạo quy trình cạnh tranh.
+- R04: Diễn giải kiến trúc bằng vị trí code chính xác, dependency và trình tự xử lý; thay đổi quan trọng cần ADR được con người duyệt.
+- R05: Context chỉ lấy đường dẫn được cho phép; có thể tìm symbol bằng công cụ native/LSP; tri thức domain phải có phiên bản. Nêu rõ thông tin thiếu, không đoán API độc quyền.
+- R06: Chủ repo cấu hình lệnh kiểm tra và quality gate. Gate bắt buộc thiếu hoặc bị bỏ qua sẽ chặn bàn giao. Bằng chứng gắn với đúng bản code được kiểm tra.
+- R07: Reviewer độc lập dùng context mới, chỉ đọc, trả kết quả theo mức độ; developer quyết định mọi ngoại lệ gate.
+- R08: Agent không tự commit, push, merge, phát hành, vượt qua kiểm soát bảo mật hoặc dùng thông tin đăng nhập production. CI/PR được bảo vệ quản lý quyền phát hành.
+- R09: Chỉ lưu bài học lâu dài sau khi developer duyệt; ghi nguồn đã xác minh và thời hạn/phiên bản áp dụng.
+- R10: Benchmark gồm feature, fix, regression, refactor, kiến trúc, API độc quyền, release/security và bàn giao phiên. Không bắt buộc đo token liên tục.
+
+## Phân tuyến theo rủi ro
+
+- **Nhỏ:** sửa cục bộ theo mẫu đã biết; không đổi API, schema, auth, config, dependency hay hành vi dùng chung. Chạy test liên quan và gate tối thiểu của dự án.
+- **Tiêu chuẩn:** feature/CR không đơn giản, thay đổi tích hợp hiện có hoặc nhiều module. Cần duyệt thiết kế/phạm vi, regression test và review độc lập.
+- **Cao:** migration dữ liệu, kiểm soát truy cập, quy tắc nghiệp vụ quan trọng, dependency, kiến trúc, contract công khai, kiểm soát phát hành hoặc hiệu năng nhạy cảm. Cần gate riêng, phê duyệt của chủ sở hữu và bằng chứng tương thích/rollback. Thiếu thông tin phân loại hoặc ảnh hưởng thì nâng mức rủi ro.
+
+## Tiêu chí nghiệm thu
+
+- A01: Test chứng minh sửa ngoài phạm vi hoặc file được bảo vệ sẽ bị chặn; báo cáo không cấp quyền phát hành.
+- A02: Context cục bộ từ chối route sai, phân loại thiếu/không hợp lệ, đường dẫn vượt repo, tên file nhạy cảm và vượt ngân sách byte. Không tự chuyển dữ liệu. Kiểm tra canary, redaction và egress bằng cơ chế bên ngoài.
+- A03: Agent được chọn nhận diện metadata skill và giữ đúng phạm vi đã duyệt; xác minh riêng trên Claude/Codex thực tế.
+- A04: PR mẫu có gate hỏng/thiếu không thể merge; rebase hoặc thay đổi code làm mất hiệu lực approval; agent không được sửa policy bảo vệ. Kiểm tra trên tenant GitHub/GitLab thực tế trước khi dùng production.
+- A05: Fixture API thiếu định nghĩa phải trả blocker; chữ ký API đã biết phải được dùng đúng. Bộ đánh giá ẩn kiểm tra kết quả; không chỉ dựa vào model judge.
+- A06: Cập nhật tri thức không được chấp nhận nếu thiếu PR được chủ sở hữu duyệt từ bên ngoài.
+
+## Lộ trình
+
+- **P0 (đã có):** nguồn skill di động, tài liệu, tiện ích cục bộ, test và kịch bản mẫu.
+- **P1:** thử chuyển một repo; manifest cài đặt pin phiên bản; chiến lược baseline/branch; cấu hình công cụ thật; CI có required check và danh tính kiểm soát; bàn giao thủ công giữa hai agent.
+- **P2:** dịch vụ đọc tri thức/tìm kiếm chỉ đọc; adapter JS/TS, Java, C/C++, Python, SQL; graph dependency có nguồn chứng minh và test tĩnh; test tuân thủ và đối kháng.
+- **P3:** chỉ điều phối có chọn lọc sau pilot; bản ghi approval gate có xác thực và policy trung tâm có hash phiên bản; runner nội bộ an toàn.
+
+## Việc triển khai
+
+T01 áp dụng vào repo có baseline sạch và phân loại dữ liệu; T02 cấu hình extension/preset của Spec Kit; T03 thêm ADR và bản đồ kiến trúc; T04 chứng minh contract truy xuất context; T05 triển khai adapter ngôn ngữ và policy kiểm tra tin cậy; T06 bảo vệ CI; T07 benchmark cùng snapshot sạch và test ẩn; T08 sửa lỗi; T09 review bảo mật và quản trị phát hành; T10 viết hướng dẫn onboarding.
+
+## Ngoài phạm vi
+
+Không tự phát hành; không tự chuyển code `restricted` giữa model/provider; không hứa graph code bao phủ mọi quan hệ; memory agent không phải nguồn yêu cầu có thẩm quyền; không tuyên bố tiết kiệm token khi chưa đo.
