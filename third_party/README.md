@@ -1,6 +1,6 @@
 # Snapshot skill bên thứ ba đã kiểm tra
 
-Các thư mục này là snapshot nguồn; nội dung `SKILL.md` được giữ nguyên. `Install-Skills.ps1` mặc định chỉ cài skill ADF; thêm `-ExternalSkills` để chọn skill bên thứ ba. License có trong `licenses/` và từng thư mục skill. Kiểm tra lại nguồn trước khi cập nhật snapshot. File hook đi kèm không hoạt động nếu chưa được runtime đăng ký; installer này không đăng ký hook, plugin hay MCP server.
+Các thư mục này là snapshot nguồn; nội dung `SKILL.md` được giữ nguyên. `adf install-skills` mặc định chỉ cài skill ADF; thêm `--external-skill` để chọn skill bên thứ ba. License có trong `licenses/` và từng thư mục skill. Kiểm tra lại nguồn trước khi cập nhật snapshot. File hook đi kèm không hoạt động nếu chưa được runtime đăng ký; installer này không đăng ký hook, plugin hay MCP server.
 
 | Tên cài đặt | Commit nguồn | Vai trò và giới hạn |
 | --- | --- | --- |

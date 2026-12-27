@@ -171,6 +171,8 @@ def main():
     p.add_argument("--source-root",required=True);p.add_argument("--target-repo",required=True)
     p.add_argument("--agent",choices=("codex","claude","both"),default="codex")
     p.add_argument("--external-skill",action="append",default=[])
+    p.add_argument("--update-adf-skill",action="append",default=[],
+                   help="Replace one installed ADF skill after saving its previous files in .adf/skill-backups")
     p.add_argument("--dry-run",action="store_true")
     p=sub.add_parser("memory-search",help="Search bounded repo-local task summaries")
     p.add_argument("--root",default=".");p.add_argument("--query",required=True)
@@ -178,6 +180,9 @@ def main():
     p=sub.add_parser("error-add",help="Record an observed agent error in repo-local memory")
     p.add_argument("--root",default=".");p.add_argument("--id",required=True)
     p.add_argument("--symptom",required=True);p.add_argument("--evidence",required=True)
+    p=sub.add_parser("graph-build",help="Build a local code-only graph and optional Obsidian vault")
+    p.add_argument("--root",default=".");p.add_argument("--graphify-bin")
+    p.add_argument("--obsidian",action="store_true")
     p=sub.add_parser("context");p.add_argument("--root",default=".");p.add_argument("--manifest",required=True)
     p.add_argument("--route",choices=ROUTES,default="local");p.add_argument("--max-bytes",type=int,default=24000)
     p=sub.add_parser("verify");p.add_argument("--root",default=".");p.add_argument("--manifest",required=True)
@@ -187,7 +192,8 @@ def main():
         if a.action=="install-skills":
             from adf.install import install_skills
             actions=install_skills(Path(a.source_root),Path(a.target_repo),a.agent,
-                                   tuple(a.external_skill),a.dry_run)
+                                   tuple(a.external_skill),a.dry_run,
+                                   update_adf_skills=tuple(a.update_adf_skill))
             print(json.dumps({"actions":actions,
                 "next_step":"Mở phiên Codex UI mới trong repo đích và mô tả yêu cầu. Kiểm tra AGENTS.md nếu báo needs_review; adf.cmd chạy từ CMD ở root repo. Việc nhỏ không cần .adf/tasks."},
                 indent=2,ensure_ascii=False))
@@ -211,6 +217,10 @@ def main():
         if a.action=="error-add":
             from adf.start import record_error
             print(record_error(root,a.id,a.symptom,a.evidence))
+            return 0
+        if a.action=="graph-build":
+            from adf.graph import graph_build
+            print(json.dumps(graph_build(root,a.graphify_bin,a.obsidian),indent=2,ensure_ascii=False))
             return 0
         m=load(a.manifest)
         if a.action=="context":

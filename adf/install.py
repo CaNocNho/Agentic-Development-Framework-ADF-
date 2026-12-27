@@ -1,8 +1,20 @@
 """Install selected ADF skills into a target repository without overwriting files."""
 from pathlib import Path
+import hashlib
+import json
 import re
 import shutil
 import sys
+from uuid import uuid4
+
+
+def _skill_hash(path: Path) -> str:
+    digest = hashlib.sha256()
+    for file in sorted(p for p in path.rglob("*") if p.is_file()):
+        digest.update(file.relative_to(path).as_posix().encode("utf-8"))
+        digest.update(b"\0")
+        digest.update(file.read_bytes())
+    return digest.hexdigest()
 
 
 CODEX_INSTRUCTIONS = """# ADF trong Codex UI
@@ -29,7 +41,8 @@ def _launcher(source_root: Path, python: Path) -> str:
 
 def install_skills(source_root: Path, target_repo: Path, agent: str = "codex",
                    external_skills: tuple[str, ...] = (), dry_run: bool = False,
-                   python: Path | None = None) -> list[dict]:
+                   python: Path | None = None,
+                   update_adf_skills: tuple[str, ...] = ()) -> list[dict]:
     source_root = source_root.resolve()
     target_repo = target_repo.resolve()
     if agent not in {"codex", "claude", "both"}:
@@ -44,6 +57,9 @@ def install_skills(source_root: Path, target_repo: Path, agent: str = "codex",
                   if p.is_dir() and (p / "SKILL.md").is_file())
     if not core:
         raise ValueError("No ADF skills found")
+    core_names = {skill.name for skill in core}
+    if any(name not in core_names for name in update_adf_skills):
+        raise ValueError("--update-adf-skill accepts only bundled ADF skill names")
     external = []
     for name in external_skills:
         if not re.fullmatch(r"[a-z0-9-]+", name):
@@ -70,16 +86,55 @@ def install_skills(source_root: Path, target_repo: Path, agent: str = "codex",
             raise ValueError(f"Invalid Codex instructions: {instructions}")
         if wrapper.is_symlink() or (wrapper.exists() and not wrapper.is_file()):
             raise ValueError(f"Invalid ADF launcher: {wrapper}")
+    memory = target_repo / ".adf"
+    manifest_path = memory / "installed-skills.json"
+    if memory.is_symlink() or manifest_path.is_symlink():
+        raise ValueError("Symlinked ADF install manifest is not supported")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.is_file() else {}
+    if not isinstance(manifest, dict):
+        raise ValueError("Invalid ADF install manifest")
+    new_manifest = manifest.copy()
     actions = []
     for destination in locations:
         for skill in core + external:
             target = destination / skill.name
             if target.is_symlink():
                 raise ValueError(f"Symlinked installed skill: {target}")
+            if target.exists() and skill.name in update_adf_skills and skill in core:
+                if not target.is_dir() or any(p.is_symlink() for p in target.rglob("*")):
+                    raise ValueError(f"Unsafe installed skill: {target}")
+                key = f"{destination.parent.name}/{skill.name}"
+                recorded = manifest.get(key)
+                if recorded and recorded != _skill_hash(target):
+                    actions.append({"skill": skill.name, "path": str(target),
+                                    "status": "modified_preserved"})
+                    continue
+                if dry_run:
+                    actions.append({"skill": skill.name, "path": str(target),
+                                    "status": "would_update_with_backup"})
+                    continue
+                backup_root = target_repo / ".adf" / "skill-backups"
+                if backup_root.is_symlink() or backup_root.parent.is_symlink():
+                    raise ValueError(f"Symlinked backup directory: {backup_root}")
+                backup_root.mkdir(parents=True, exist_ok=True)
+                backup = backup_root / f"{skill.name}-{uuid4().hex}"
+                staged = backup_root / f"{skill.name}-new-{uuid4().hex}"
+                shutil.copytree(skill, staged)
+                target.rename(backup)
+                try:
+                    staged.rename(target)
+                except Exception:
+                    backup.rename(target)
+                    raise
+                actions.append({"skill": skill.name, "path": str(target),
+                                "status": "updated", "backup": str(backup)})
+                new_manifest[key] = _skill_hash(target)
+                continue
             status = "preserved" if target.exists() else "would_copy" if dry_run else "copied"
             if status == "copied":
                 destination.mkdir(parents=True, exist_ok=True)
                 shutil.copytree(skill, target)
+                new_manifest[f"{destination.parent.name}/{skill.name}"] = _skill_hash(target)
             actions.append({"skill": skill.name, "path": str(target), "status": status})
     if agent in {"codex", "both"}:
         if instructions.exists():
@@ -96,4 +151,8 @@ def install_skills(source_root: Path, target_repo: Path, agent: str = "codex",
         if status == "created":
             wrapper.write_text(launcher, encoding="utf-8", newline="")
         actions.append({"skill": "adf-cmd", "path": str(wrapper), "status": status})
+    if not dry_run and new_manifest != manifest:
+        memory.mkdir(parents=True, exist_ok=True)
+        manifest_path.write_text(json.dumps(new_manifest, indent=2, sort_keys=True) + "\n",
+                                 encoding="utf-8")
     return actions

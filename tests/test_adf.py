@@ -6,10 +6,13 @@ import tempfile
 import unittest
 import subprocess
 import sys
+from types import SimpleNamespace
+from unittest.mock import patch
 from adf.cli import context_pack, scope_check, run_checks, safe_path, changes, verify
 from adf.start import start, search, record_error
 from adf.runner import command
 from adf.install import install_skills
+from adf.graph import graph_build
 
 class ADFTests(unittest.TestCase):
     def setUp(self):
@@ -123,6 +126,46 @@ class ADFTests(unittest.TestCase):
         self.assertEqual("needs_review",proposal["status"])
         self.assertIn("README.md",proposal["proposal"])
         self.assertEqual("Existing project rules\n",(target/"AGENTS.md").read_text(encoding="utf-8"))
+    def test_install_updates_named_adf_skill_with_backup(self):
+        source=self.root/"framework"
+        target=self.root/"target"
+        (source/"skills/adf-start").mkdir(parents=True)
+        (source/"skills/adf-start/SKILL.md").write_text("new",encoding="utf-8")
+        (target/".agents/skills/adf-start").mkdir(parents=True)
+        (target/".agents/skills/adf-start/SKILL.md").write_text("user edit",encoding="utf-8")
+        preview=install_skills(source,target,dry_run=True,update_adf_skills=("adf-start",))
+        self.assertEqual("would_update_with_backup",preview[0]["status"])
+        self.assertEqual("user edit",(target/".agents/skills/adf-start/SKILL.md").read_text())
+        actions=install_skills(source,target,update_adf_skills=("adf-start",))
+        self.assertEqual("updated",actions[0]["status"])
+        self.assertEqual("new",(target/".agents/skills/adf-start/SKILL.md").read_text())
+        self.assertEqual("user edit",(Path(actions[0]["backup"])/"SKILL.md").read_text())
+        (target/".agents/skills/adf-start/SKILL.md").write_text("my local change",encoding="utf-8")
+        protected=install_skills(source,target,update_adf_skills=("adf-start",))
+        self.assertEqual("modified_preserved",protected[0]["status"])
+        self.assertEqual("my local change",(target/".agents/skills/adf-start/SKILL.md").read_text())
+    def test_graph_build_forces_local_code_only_and_exports_vault(self):
+        binary=self.root/"graphify.exe"
+        binary.write_bytes(b"test")
+        calls=[]
+        def run(argv,**kwargs):
+            calls.append((argv,kwargs))
+            self.assertEqual("none",kwargs["env"]["GRAPHIFY_BACKEND"])
+            if argv[1]=="extract":
+                self.assertEqual(["extract",".","--code-only"],argv[1:])
+                graph=self.root/".adf/graphify-out/graph.json"
+                graph.parent.mkdir(parents=True)
+                graph.write_text("{}")
+            else:
+                canvas=self.root/".adf/architecture-vault/graph.canvas"
+                canvas.parent.mkdir(parents=True)
+                canvas.write_text("{}")
+            return SimpleNamespace(returncode=0,stderr="")
+        with patch("adf.graph.subprocess.run",side_effect=run):
+            result=graph_build(self.root,str(binary),obsidian=True)
+        self.assertEqual(2,len(calls))
+        self.assertTrue(Path(result["graph"]).is_file())
+        self.assertTrue((Path(result["vault"])/"graph.canvas").is_file())
     def test_context_restricted_cloud(self):
         self.m["classification"]="restricted"
         with self.assertRaises(ValueError): context_pack(self.root,self.m,"cloud",1000)
