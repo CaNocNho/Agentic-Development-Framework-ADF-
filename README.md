@@ -2,6 +2,50 @@
 
 ADF là khung làm việc cá nhân cho Claude Code và Codex, ưu tiên Windows và không phụ thuộc ngôn ngữ lập trình. ADF giúp làm rõ yêu cầu, giữ ngữ cảnh theo từng repo, giới hạn phạm vi sửa đổi và lưu bằng chứng kiểm tra. Các kiểm tra cục bộ không cấp quyền phát hành.
 
+## ADF giúp repo khác làm được gì?
+
+Sau khi cài skill vào một repo, bạn có thể mở repo đó trong VS Code và giao việc bằng Codex UI. Skill là hướng dẫn để agent chọn quy trình phù hợp; **lệnh cài chỉ sao chép skill**, không tự đọc toàn bộ source, tạo task, sửa code hay chạy app. Các lệnh `adf` bên dưới là công cụ bổ sung khi bạn muốn lưu trạng thái hoặc kiểm tra có cấu trúc.
+
+| Việc cần làm trong repo đích | ADF hỗ trợ | Ví dụ yêu cầu trong Codex UI |
+| --- | --- | --- |
+| Hiểu repo mới, chạy app local | `adf-repo` đọc README, tìm entry point và điều kiện chạy; báo lệnh và kết quả thực tế. Không cần tạo task. | `Dùng $adf-repo đọc repo này, tóm tắt kiến trúc và thử chạy app bằng CMD với dữ liệu mẫu.` |
+| Làm rõ feature hoặc lỗi mơ hồ | `adf-intake` phân loại việc, xác định thông tin còn thiếu và tiêu chí nghiệm thu; `adf-start` lập kế hoạch ngắn khi đã có phạm vi. | `Dùng $adf-intake làm rõ yêu cầu thêm đăng nhập; liệt kê các quyết định tôi cần duyệt.` |
+| Phân tích ảnh hưởng trước khi sửa | `adf-context`, `adf-impact` chọn phần source liên quan, tìm dependency và file có nguy cơ bị ảnh hưởng. Có thể dùng `adf-graphify` nếu đã tạo graph cục bộ. | `Dùng $adf-impact kiểm tra thay đổi API này ảnh hưởng các module và test nào.` |
+| Triển khai thay đổi đã chốt | `adf-implement` yêu cầu nêu file dự kiến sửa, code trong phạm vi và chạy regression test. | `Dùng $adf-implement thực hiện spec đã duyệt, báo diff và test đã chạy.` |
+| Thiết kế UI webapp | `adf-design` xác định hướng giao diện theo sản phẩm trước khi chỉnh UI; skill thiết kế bên thứ ba chỉ cài khi chọn. | `Dùng $adf-design đề xuất giao diện dashboard, nêu các quyết định cần tôi duyệt.` |
+| Review, bàn giao, lưu lỗi | `adf-review` xem diff ở chế độ chỉ đọc; `adf-handoff` ghi checkpoint ngắn; `adf-error-memory` ghi lỗi agent dạng quan sát. | `Dùng $adf-review rà diff và test; sau đó dùng $adf-handoff tóm tắt việc còn lại.` |
+
+Memory của mỗi repo nằm trong **`.adf/` của chính repo đó**. `adf memory-search` chỉ trả metadata ngắn để tìm lại task; lỗi quan sát được chưa tự trở thành quy tắc. `adf context` chỉ gom các file được chỉ định và giới hạn byte, không tự quét cả repo. Các skill định dạng Obsidian (Markdown, Bases, Canvas) có thể cài thêm để viết note trong vault được chỉ định; chúng không tự đồng bộ vault. Graphify là công cụ tùy chọn để tạo và hỏi graph mã nguồn cục bộ; ADF không tự cài hoặc chạy Graphify cho mọi repo.
+
+**Ví dụ sử dụng trong một repo khác, bằng CMD:**
+
+```bat
+cd /d D:\vinhvn\gitspace\adf_starter
+call .venv\Scripts\activate.bat
+adf install-skills --source-root D:\vinhvn\gitspace\adf_starter --target-repo D:\vinhvn\gitspace\webapp-demo --agent codex --dry-run
+adf install-skills --source-root D:\vinhvn\gitspace\adf_starter --target-repo D:\vinhvn\gitspace\webapp-demo --agent codex
+```
+
+Sau đó mở `webapp-demo` trong VS Code, tạo **phiên Codex chat mới** và viết: `Dùng $adf-repo đọc README, cho tôi biết cách chạy local và chạy thử nếu đủ điều kiện.` Khi yêu cầu chuyển thành feature dài hạn, tạo checkpoint tại repo đích:
+
+```bat
+cd /d D:\vinhvn\gitspace\webapp-demo
+adf start --root . --id TASK-001 --request "Thêm trang quản lý đơn hàng và test liên quan"
+adf memory-search --root . --query "đơn hàng"
+```
+
+`adf start` mặc định chỉ tạo task trong `.adf/`; nó không mở Codex UI. Chỉ `--run` cùng `--route` rõ ràng mới mở agent **CLI**. Với thay đổi lớn về kiến trúc, dữ liệu, quyền truy cập, dependency hoặc phạm vi, agent lập đề xuất để bạn duyệt trước khi code. ADF không tự commit, push, merge hay deploy; kiểm tra local không thay thế CI và review độc lập.
+
+| Lệnh CLI | Kết quả cụ thể |
+| --- | --- |
+| `adf install-skills` | Sao chép skill ADF vào `.agents/skills/` (Codex) hoặc `.claude/skills/` (Claude); có `--dry-run` và `--external-skill` để chọn skill bên thứ ba. |
+| `adf start` | Tạo task/checkpoint trong `.adf/tasks/`, mặc định phân loại `restricted`; chỉ mở agent CLI khi thêm `--run --route ...`. |
+| `adf memory-search`, `adf error-add` | Tìm tóm tắt task hoặc ghi lỗi agent đã quan sát vào memory của repo. |
+| `adf context` | Tạo gói context từ danh sách file trong manifest, kiểm tra phân loại dữ liệu và ngân sách byte. |
+| `adf verify` | So diff với phạm vi đã duyệt, chạy gate đã cấu hình và xuất báo cáo có hash; cần manifest và policy đáng tin cậy của repo. |
+
+Xem [hướng dẫn tích hợp từng bước](docs/LOCAL_INTEGRATIONS.md), [đặc tả triển khai](docs/IMPLEMENTATION_SPEC.md) và [danh mục skill tùy chọn](third_party/README.md) để chọn quy trình cho từng dự án.
+
 ## Bắt đầu nhanh với VS Code và Codex (CMD)
 
 Đọc [hướng dẫn từng bước](docs/LOCAL_INTEGRATIONS.md) để cài ADF và gắn skill vào một repo khác bằng CMD. Sau đó mở Codex UI trong VS Code và mô tả yêu cầu; với việc đọc repo hoặc chạy app local, **không cần file `.adf/tasks`**. Skill `adf-repo` có thể xử lý trực tiếp từ README và source. Nếu muốn lưu checkpoint cho một tác vụ dài hơn, dùng lệnh tùy chọn:
@@ -31,9 +75,9 @@ Với model cục bộ đã cấu hình cho Codex, dùng `--run --route local --
 Yêu cầu Python 3.10 trở lên và Git cho các tác vụ sửa code. Archify, Mermaid, Serena và Spec Kit có yêu cầu môi trường riêng trong hướng dẫn tích hợp. Chạy các lệnh sau trong CMD tại thư mục ADF; nếu dùng `.venv` của ADF, kích hoạt bằng `call .venv\Scripts\activate.bat` trước khi gọi `adf`:
 
 ```bat
-py -3 -m unittest discover -s tests -v
-py -3 benchmarks/run_examples.py
-py -3 -m adf.cli --help
+python -m unittest discover -s tests -v
+python benchmarks/run_examples.py
+python -m adf.cli --help
 adf install-skills --source-root D:\vinhvn\gitspace\adf_starter --target-repo C:\duong-dan\repo-thu --agent codex --dry-run
 ```
 
