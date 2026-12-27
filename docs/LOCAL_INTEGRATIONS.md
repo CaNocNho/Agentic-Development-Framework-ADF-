@@ -1,118 +1,100 @@
-# Tích hợp ADF vào repo khác: VS Code + Codex
+# Tích hợp ADF vào repo khác bằng CMD, VS Code và Codex
 
-Hướng dẫn này dành cho Windows/PowerShell. Giữ ADF ở `D:\vinhvn\gitspace\adf_starter`; không cần chép toàn bộ năm repo công cụ vào repo sản phẩm. Ví dụ dùng `D:\vinhvn\gitspace\webapp-demo` làm repo đích; thay đường dẫn này bằng repo của bạn.
+Ví dụ dùng ADF ở `D:\vinhvn\gitspace\adf_starter` và repo đích ở `D:\vinhvn\gitspace\cam_am_ai_mvp_v3`. Thay đường dẫn repo đích khi áp dụng cho dự án khác. Trong VS Code, chọn **Terminal → Select Default Profile → Command Prompt**, rồi mở terminal mới. Mọi lệnh trong hướng dẫn này dùng CMD.
 
 ## 1. Kiểm tra công cụ
 
-Mở terminal PowerShell trong VS Code và chạy:
-
-```powershell
+```bat
 git --version
 py -3 --version
 codex --version
 ```
 
-ADF cần Python 3.10 trở lên. Nếu `codex` chưa được nhận diện, cài hoặc cấu hình Codex CLI rồi mở lại terminal. Extension Codex trong VS Code và lệnh Codex CLI là hai cách vào khác nhau; `adf start --run` gọi **CLI trong terminal**.
+ADF cần Python 3.10 trở lên. Nếu `codex` chưa được nhận diện, kiểm tra Codex CLI và mở terminal mới. Extension Codex trong VS Code và Codex CLI là hai giao diện khác nhau; `adf start --run` mở CLI trong terminal.
 
-Các công cụ liên quan được giữ ở repo riêng:
+## 2. Cài CLI ADF một lần
 
-| Công cụ | Nguồn cục bộ đã kiểm tra | Dùng khi nào |
-| --- | --- | --- |
-| Agent Skills | `agentskills-main` | Chuẩn định dạng và cách nạp skill theo nhu cầu |
-| Archify | `Archify-main` | Tạo sơ đồ kiến trúc HTML có đối chiếu source |
-| Mermaid | `mermaid-develop` | Sơ đồ trong Markdown; repo này là thư viện, không phải `mermaid-cli` |
-| Serena | `serena-2.1.0` | Tìm symbol/ngữ nghĩa trong codebase lớn sau khi cấu hình MCP |
-| Spec Kit | `spec-kit-1.5.1` | Làm rõ yêu cầu, lập spec và kế hoạch |
-
-Spec Kit 1.5.1 và Serena 2.1.0 cần Python 3.11 trở lên. Cây Mermaid đã kiểm tra cần Node 22.12 trở lên và pnpm 12.26. Kiểm tra yêu cầu của bản Archify trước khi chạy CLI Node của nó. ADF không tự cài các công cụ trên.
-
-## 2. Cài lệnh `adf` từ repo ADF
-
-Trong terminal, chuyển tới repo ADF rồi cài package vào môi trường Python bạn đã chọn:
-
-```powershell
-Set-Location D:\vinhvn\gitspace\adf_starter
-py -3 -m pip install -e .
+```bat
+cd /d D:\vinhvn\gitspace\adf_starter
+call .venv\Scripts\activate.bat
+python -m pip install -e .
 adf --help
 ```
 
-Nếu môi trường Python không cho cài package, vẫn có thể chạy từ thư mục ADF bằng `py -3 -m adf.cli --help`. Lệnh `adf` chỉ có sẵn sau khi cài package thành công và terminal nhận được đường dẫn script Python.
+Ví dụ trên dùng `.venv` đã có trong repo ADF. Nếu môi trường của bạn ở nơi khác, thay đường dẫn `activate.bat`. Cài editable giữ đường dẫn tới repo ADF; sau khi cập nhật code CLI, lệnh `adf` dùng bản code hiện tại. Lệnh `adf` chỉ có trong CMD đã kích hoạt môi trường đó. Khi mở CMD mới trong VS Code, chạy lại `call D:\vinhvn\gitspace\adf_starter\.venv\Scripts\activate.bat`, hoặc gọi trực tiếp `D:\vinhvn\gitspace\adf_starter\.venv\Scripts\adf.exe`.
 
-## 3. Mở repo đích trong VS Code và chuẩn bị Git
+## 3. Cài skill vào repo đích
 
-Dùng **File → Open Folder** chọn repo đích. Mở terminal của VS Code tại root repo và chạy:
+Trong cùng CMD đã kích hoạt `.venv`, đầu tiên xem trước các file sẽ được chép, sau đó chạy lệnh cài thực tế:
 
-```powershell
-git status --short --branch
-git rev-parse HEAD
+```bat
+adf install-skills --source-root D:\vinhvn\gitspace\adf_starter --target-repo D:\vinhvn\gitspace\cam_am_ai_mvp_v3 --agent codex --dry-run
+adf install-skills --source-root D:\vinhvn\gitspace\adf_starter --target-repo D:\vinhvn\gitspace\cam_am_ai_mvp_v3 --agent codex
 ```
 
-Ghi lại thay đổi có sẵn trước khi cho agent làm việc. Tạo nhánh riêng cho tác vụ bằng quy trình Git của bạn. Nếu repo chưa dùng Git, hãy thiết lập Git và baseline trước khi triển khai thay đổi.
+Skill ADF được chép vào `.agents\skills\` của repo đích. Lệnh giữ nguyên skill đã tồn tại và không sửa `AGENTS.md` hoặc cấu hình Codex. Để chọn thêm skill bên thứ ba, lặp tham số `--external-skill`, ví dụ `--external-skill ponytail --external-skill context-optimization`. Xem [danh mục skill](../third_party/README.md) để chọn đúng nhu cầu.
 
-## 4. Cài skill ADF vào repo đích
+**Cài skill chỉ chép hướng dẫn; nó không tạo `.adf` hoặc `TASK-001`.** Với yêu cầu đọc repo/chạy app local trong Codex UI, bạn không cần tạo task. Đây là nguyên nhân Codex báo không tìm thấy file khi prompt cũ yêu cầu đọc `.adf/tasks/TASK-001.json` ngay sau khi cài skill.
 
-Chạy lệnh sau từ thư mục ADF; `-TargetRepo` trỏ tới repo sản phẩm:
+## 4. Chat trực tiếp trong Codex UI của VS Code
 
-```powershell
-Set-Location D:\vinhvn\gitspace\adf_starter
-.\Install-Skills.ps1 -TargetRepo D:\vinhvn\gitspace\webapp-demo -Agent codex -WhatIf
-.\Install-Skills.ps1 -TargetRepo D:\vinhvn\gitspace\webapp-demo -Agent codex
-```
-
-Lệnh cài tạo các thư mục skill trong `.agents/skills/` của repo đích; nó giữ nguyên skill đã có. Chỉ chạy lệnh thứ hai sau khi xem kết quả `-WhatIf`. Nếu muốn dùng thêm Claude Code, chọn `-Agent both`; các skill tương ứng được chép vào `.claude/skills/`.
-
-Skill bên thứ ba chỉ được cài khi chỉ rõ tên, ví dụ:
-
-```powershell
-.\Install-Skills.ps1 -TargetRepo D:\vinhvn\gitspace\webapp-demo -Agent codex -ExternalSkills @('ponytail','context-optimization') -WhatIf
-```
-
-Xem [danh mục skill](../third_party/README.md) để chọn đúng nhu cầu. Không nạp cả bộ 40 skill cho mọi tác vụ. Installer không ghi đè `AGENTS.md` hoặc cấu hình Codex của repo đích. Nếu repo cần quy tắc ADF, ghép các quy tắc thích hợp từ `AGENTS.md` của ADF vào file hướng dẫn hiện có sau khi review; tránh thay thế file của dự án.
-
-## 5. Tạo tác vụ hoặc tạo và mở Codex ngay
-
-Trở lại terminal tại root repo đích:
-
-```powershell
-Set-Location D:\vinhvn\gitspace\webapp-demo
-adf start --root . --id TASK-001 --request "Mô tả rõ việc cần làm"
-```
-
-Lệnh này tạo `.adf/index.json` và `.adf/tasks/TASK-001.json`, mặc định `classification=restricted` và `status=intake`; nó chưa mở agent. Hãy dùng cách này khi bạn muốn tự xem và làm rõ bản ghi trước.
-
-Nếu muốn **tạo một tác vụ mới và mở Codex trong cùng lệnh**, đồng thời repo và nội dung tác vụ thực sự được phép gửi tới model cloud, dùng:
-
-```powershell
-adf start --root . --id TASK-002 --request "Tạo MVP đã mô tả" --classification public --run --route cloud
-```
-
-`--route cloud` bị chặn với dữ liệu `internal` hoặc `restricted`. Việc đánh dấu `public` là xác nhận của bạn; ADF không quét toàn repo để chứng minh không có dữ liệu nhạy cảm. Với model cục bộ đã được cấu hình cho Codex, dùng `--run --route local --local-provider ollama` hoặc `lmstudio`. ADF không tự cài model hay nhà cung cấp local.
-
-Mỗi lần `adf start` cần **ID chưa dùng**; CLI hiện không có lệnh mở lại cùng ID. Vì vậy `TASK-001` và `TASK-002` ở trên là hai ví dụ thay thế nhau, không phải hai bước liên tiếp của một tác vụ.
-
-### Nếu dùng khung chat Codex của VS Code
-
-Sau bước 4, mở khung Codex trong VS Code tại repo đích và bắt đầu phiên mới. Với tác vụ đã tạo ở cách thứ nhất, bạn có thể yêu cầu:
+Mở repo đích bằng **File → Open Folder**, sau đó mở **phiên chat Codex mới** để skill vừa cài được nhận diện. Gửi yêu cầu bằng ngôn ngữ tự nhiên, không nhắc tới file task chưa tồn tại:
 
 ```text
-Đọc .adf/tasks/TASK-001.json. Dùng $adf-context để lấy đúng ngữ cảnh,
-sau đó thực hiện yêu cầu theo skill ADF phù hợp. Ghi file dự kiến sửa
-trước khi code, chạy test và cập nhật checkpoint. Không commit/push/deploy.
+Đọc README.md và các entry point liên quan để nắm ngữ cảnh repo.
+Gửi bảng tóm tắt mục tiêu, thành phần, cách chạy và điểm chưa xác minh.
+Sau đó kiểm tra điều kiện chạy và chạy source trên máy local bằng CMD.
+Không dùng PowerShell, không sửa code, không dùng dữ liệu thật hoặc tải nhạc.
+Báo lệnh đã chạy, kết quả, địa chỉ local nếu app khởi động và blocker nếu có.
 ```
 
-Codex hỗ trợ gọi skill đã cài bằng tiền tố `$` ([hướng dẫn kiểm thử skill của OpenAI](https://developers.openai.com/blog/eval-skills)). Cách dùng khung chat này **không đi qua rào kiểm tra `--route` của ADF CLI**; chỉ mở repo trong môi trường/model được phép xử lý dữ liệu của repo đó.
+Skill `adf-repo` được thiết kế cho yêu cầu này: đọc repo và chạy app local mà không cần `.adf/tasks` hoặc spec. Codex có thể tự chọn skill từ metadata; để chỉ định rõ, thêm `$adf-repo` ở đầu prompt ([tài liệu OpenAI](https://developers.openai.com/blog/eval-skills)). Phiên chat của extension không đi qua rào `--route` của ADF CLI; chỉ dùng model/môi trường được phép xử lý dữ liệu repo.
 
-Trong phiên Codex, agent đọc bản ghi tác vụ, xác định tiêu chí nghiệm thu và file dự kiến sửa, tự chọn chi tiết nhỏ, rồi code và test. Các quyết định lớn về kiến trúc, dữ liệu, auth, dependency hoặc phạm vi cần bạn quyết định. Agent không tự commit, push hoặc deploy.
+Repo `cam_am_ai_mvp_v3` hiện có README nêu Python 3.14 và FFmpeg/ffprobe. Nếu thiếu runtime hoặc công cụ, Codex cần báo đúng blocker thay vì tự đoán cách cài hay tuyên bố app đã chạy.
 
-## 6. Xem memory và bàn giao
+## 5. Tùy chọn: lưu task dài hạn trong `.adf/`
 
-```powershell
-adf memory-search --root . --query "MVP"
+Nếu muốn có checkpoint xuyên phiên cho một thay đổi dài hơn, trong CMD tại repo đích dùng một ID chưa tồn tại:
+
+```bat
+call D:\vinhvn\gitspace\adf_starter\.venv\Scripts\activate.bat
+cd /d D:\vinhvn\gitspace\cam_am_ai_mvp_v3
+adf start --root . --id TASK-001 --request "Mô tả việc cần làm và tiêu chí hoàn thành"
+dir .adf\tasks
+type .adf\tasks\TASK-001.json
+```
+
+`adf start` tạo `.adf\index.json` và `.adf\tasks\TASK-001.json`. Mặc định task được phân loại `restricted`, trạng thái `intake`; lệnh trên **không mở agent**. Một ID chỉ được tạo một lần; CLI không ghi đè task cũ. Bước này không cần cho việc tóm tắt repo hoặc chạy app local.
+
+Nếu task yêu cầu sửa code, kiểm tra trạng thái Git trước và tạo nhánh/baseline theo quy trình dự án. Với repo chưa có `.git`, hãy thiết lập baseline trước khi triển khai code; việc tạo task/tóm tắt README không cần Git.
+
+Nếu muốn **tạo task mới và mở Codex CLI trong cùng lệnh CMD** thay vì dùng UI, thêm `--run` với route rõ ràng. Route cloud chỉ chấp nhận task bạn xác nhận là `public`:
+
+```bat
+adf start --root . --id TASK-002 --request "Yêu cầu mới" --classification public --run --route cloud
+```
+
+ADF không tự quét repo để xác minh dữ liệu thật sự public. Với model local đã cấu hình cho Codex, dùng `--run --route local --local-provider ollama` hoặc `lmstudio`. `TASK-001` và `TASK-002` là hai ví dụ **tác vụ khác nhau**; CLI hiện chưa có lệnh mở lại cùng ID.
+
+## 6. Memory và kiểm tra kết quả
+
+```bat
+adf memory-search --root . --query "README"
 adf error-add --root . --id ERR-001 --symptom "Mô tả lỗi agent" --evidence "Đường dẫn test hoặc log đã kiểm tra"
 ```
 
-Memory nằm trong `.adf/` của **repo đích**. `memory-search` chỉ trả về ID, trạng thái và bước tiếp theo để tránh nạp toàn bộ lịch sử vào context. Bản ghi lỗi có trạng thái `observed`; nó chưa trở thành quy tắc được xác minh. Tự quyết định có đưa `.adf/` vào Git hay giữ cục bộ sau khi kiểm tra dữ liệu trong đó. ADF starter bỏ qua `.adf/` bằng `.gitignore` của chính nó; installer không sửa `.gitignore` của repo đích.
+Memory nằm trong `.adf\` của repo đích. `memory-search` chỉ trả về ID, trạng thái và bước tiếp theo. Bản ghi lỗi có trạng thái `observed`, chưa tự thành quy tắc lâu dài. Installer không sửa `.gitignore` của repo đích; bạn quyết định giữ memory cục bộ hoặc đưa vào Git sau khi kiểm tra dữ liệu.
 
-## 7. Review kết quả trước khi giao code
+Trước khi giao code, xem `git status`, `git diff`, các test thực tế và file ngoài phạm vi. `adf verify` chỉ hữu ích sau khi bạn cấu hình manifest thay đổi và policy gate tin cậy. Bằng chứng cục bộ không thay thế CI và review độc lập.
 
-Trong repo đích, xem `git status`, `git diff`, các test agent đã chạy và file ngoài phạm vi. Dùng `adf verify` chỉ khi đã có manifest thay đổi dựa trên [template](../templates/change.json) và policy kiểm tra do bạn quản lý; `profiles/policy.demo.json` chỉ là ví dụ chặn gate còn thiếu. Bằng chứng cục bộ chưa thay thế CI, review độc lập hoặc quyền quyết định phát hành của bạn.
+## Vai trò của năm nguồn công cụ
+
+| Nguồn đã có | Vai trò trong ADF | Trạng thái cài đặt |
+| --- | --- | --- |
+| `agentskills-main` | Chuẩn định dạng skill | ADF dùng chuẩn này cho `skills/` |
+| `Archify-main` | Sơ đồ kiến trúc có dẫn chứng | Cài/chạy riêng khi cần sơ đồ |
+| `mermaid-develop` | Cú pháp và thư viện Mermaid | Repo này không phải `mermaid-cli` |
+| `serena-2.1.0` | Tìm symbol trong codebase lớn | Cấu hình MCP riêng nếu cần |
+| `spec-kit-1.5.1` | Spec, làm rõ yêu cầu, kế hoạch | Cài CLI `specify` riêng nếu cần |
+
+ADF không tự cài hoặc chạy năm nguồn trên. Spec Kit 1.5.1 và Serena 2.1.0 cần Python 3.11 trở lên; cây Mermaid đã kiểm tra cần Node 22.12 trở lên và pnpm 12.26. Kiểm tra yêu cầu Archify trước khi dùng CLI Node của nó.

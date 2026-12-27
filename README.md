@@ -2,17 +2,17 @@
 
 ADF là khung làm việc cá nhân cho Claude Code và Codex, ưu tiên Windows và không phụ thuộc ngôn ngữ lập trình. ADF giúp làm rõ yêu cầu, giữ ngữ cảnh theo từng repo, giới hạn phạm vi sửa đổi và lưu bằng chứng kiểm tra. Các kiểm tra cục bộ không cấp quyền phát hành.
 
-## Bắt đầu nhanh với VS Code và Codex
+## Bắt đầu nhanh với VS Code và Codex (CMD)
 
-Đọc [hướng dẫn từng bước](docs/LOCAL_INTEGRATIONS.md) để cài ADF, gắn skill vào một repo khác và chạy tác vụ trong terminal của VS Code. Lệnh tối thiểu sau khi cài ADF:
+Đọc [hướng dẫn từng bước](docs/LOCAL_INTEGRATIONS.md) để cài ADF và gắn skill vào một repo khác bằng CMD. Sau đó mở Codex UI trong VS Code và mô tả yêu cầu; với việc đọc repo hoặc chạy app local, **không cần file `.adf/tasks`**. Skill `adf-repo` có thể xử lý trực tiếp từ README và source. Nếu muốn lưu checkpoint cho một tác vụ dài hơn, dùng lệnh tùy chọn:
 
-```powershell
+```bat
 adf start --root . --id TASK-001 --request "Mô tả việc cần làm"
 ```
 
 Lệnh này tạo bản ghi trong `.adf/` của repo đang mở. Nó chưa mở agent. Nếu muốn **tạo tác vụ mới và mở Codex CLI trong một lệnh**, thêm `--run` và khai báo route. `TASK-001` và `TASK-002` dưới đây là hai ví dụ thay thế nhau vì ID đã tạo không được ghi đè. Chỉ dùng ví dụ cloud sau nếu **toàn bộ nội dung agent có thể đọc trong repo** đã được bạn phân loại là public:
 
-```powershell
+```bat
 adf start --root . --id TASK-002 --request "Tạo MVP" --classification public --run --route cloud
 ```
 
@@ -27,16 +27,16 @@ Với model cục bộ đã cấu hình cho Codex, dùng `--run --route local --
 
 ## Kiểm tra bản ADF
 
-Yêu cầu Git, PowerShell và Python 3.10 trở lên. Archify, Mermaid, Serena và Spec Kit có yêu cầu môi trường riêng trong hướng dẫn tích hợp.
+Yêu cầu Python 3.10 trở lên và Git cho các tác vụ sửa code. Archify, Mermaid, Serena và Spec Kit có yêu cầu môi trường riêng trong hướng dẫn tích hợp. Chạy các lệnh sau trong CMD tại thư mục ADF; nếu dùng `.venv` của ADF, kích hoạt bằng `call .venv\Scripts\activate.bat` trước khi gọi `adf`:
 
-```powershell
+```bat
 py -3 -m unittest discover -s tests -v
 py -3 benchmarks/run_examples.py
 py -3 -m adf.cli --help
-.\Install-Skills.ps1 -TargetRepo C:\duong-dan\repo-thu -Agent codex -WhatIf
+adf install-skills --source-root D:\vinhvn\gitspace\adf_starter --target-repo C:\duong-dan\repo-thu --agent codex --dry-run
 ```
 
-Xem kết quả `-WhatIf` trước khi chạy lại lệnh cài skill mà không có tham số đó. Script giữ nguyên skill đã tồn tại và không sửa cấu hình agent. Nếu repo đích có `AGENTS.md` hoặc `CLAUDE.md`, hãy ghép quy tắc cần thiết bằng tay.
+Xem kết quả `--dry-run` trước khi chạy lại lệnh cài skill mà không có tham số đó. Lệnh giữ nguyên skill đã tồn tại và không sửa cấu hình agent. Nếu repo đích có `AGENTS.md` hoặc `CLAUDE.md`, hãy ghép quy tắc cần thiết bằng tay.
 
 ## Quy trình
 
