@@ -1,6 +1,6 @@
-# CONTROLLED AGENTIC SDLC — Báo cáo nghiên cứu và đề xuất
+# Quy trình phát triển có agent và kiểm soát — Báo cáo nghiên cứu và đề xuất
 Ngày khảo sát: 27/12/2026 | Dành cho Developer sử dụng Claude Code và Codex, trên Windows.
-## 1. Executive summary
+## 1. Tóm tắt
 Chọn ADF (Agentic Development Framework): lớp quản trị mở, không phải coding agent mới. Duy trì Spec Kit và Archify; bổ sung kiến thức có bằng chứng, semantic retrieval khi cần, các kỹ thuật implementation/review, quality gates tất định và release do con người quản lý. Không chồng nhiều SDD framework trong một CR. Agent chỉ tạo code và test. Không xây monitoring token liên tục theo yêu cầu; quản lý context bằng quy tắc nhẹ. Không tuyên bố % tiết kiệm token nếu chưa đo.
 Điểm ưu tiên: (1) giảm regression và API/business rule hallucination, (2) hiểu kiến trúc theo từng mức drill-down, (3) context tối thiểu, (4) bảo mật source và release, (5) tái sử dụng đa repo.
 ## 2. Phương pháp
@@ -51,11 +51,11 @@ L8 feedback: lesson learned proposal to owner; versioned rules accepted only aft
 ## 5. Quy trình và phân cấp
 Intake & classify → spec or bug triage → G1 developer approves intent → architecture impact and context plan → G2 approve scope and material ADR → implement + tests → independent review & CI evidence → G3 human accepts candidate → human commit/MR + protected CI → G4 human release approval → feedback.
 SMALL: known pattern, isolated code, no contract/auth/dependency/schema changes; one compact plan, targeted tests + mandatory repo minimum. STANDARD: full spec, impact, reviewer+regression. HIGH: architecture/security/data migration/shared contracts; threat model + ADR + rollback, compatibility, extra review and full tests. Risk overrides never delegated to LLM.
-## 6. Token optimization and agent handoff
+## 6. Tối ưu token và bàn giao giữa các agent
 Context order: 1. strict short repo contract; 2. active spec/AC and approved ADR; 3. relevant skills; 4. file map/semantic symbols and small excerpts; 5. exact tests/error diff and related API definitions. Native search first, LSP for large repos, local knowledge MCP only if needed. Keep context small by truncating irrelevant log output and separate fresh sessions per stage. Always preserve requirements/security invariants; no lossy compression there. Cache if provider allows and safe. Model routing only within approved data classification; low complexity with lower model if quality remains adequate, architect/high-risk with capable model. No automatic cross-provider forwarding restricted data.
 Example initial 24 KB *UTF-8 bytes* budget on curated evidence bundle, adjustable; not tokens or limit applied to actual agent context. Don't pack entire large repo.
 Handoff: ID, base SHA, approved requirements, ADRs, changed paths, completed tasks, test commands+exit evidence, open blockers and next action. Agent memory is convenience, not source of truth.
-## 7. Windows installation (review each upstream before running; pin version approved by your company)
+## 7. Cài đặt trên Windows (kiểm tra nguồn trước khi chạy và pin phiên bản đã được duyệt)
 - Existing Spec Kit: verify CLI help/version and repo settings before update. Official current quickstart shows `uv tool install specify-cli`; use `specify init --help` for integration choices. Do not re-init an existing repo without checking upgrade guidance; changes in CLI format depend on installed version. [Guide](https://github.github.com/spec-kit/reference/agentic-sdd.html).
 - Archify: verify exact upstream you use; candidate RiantRedwood/Archify (Node 18+). Current authoring guide shows `npx skills add tt-a1i/archify -g`; review/pin release, install project-scoped if desired, use doctor. [Guide](https://github.com/RiantRedwood/Archify/blob/main/docs/authoring-cookbook.md).
 - Superpowers: Claude plugin marketplace `/plugin install superpowers@claude-plugins-official`; Codex /plugins or app marketplace (subject to availability). Pilot in disposable repo; audit bootstrap hooks and telemetry before company adoption. [README](https://github.com/obra/superpowers).
@@ -63,7 +63,7 @@ Handoff: ID, base SHA, approved requirements, ADRs, changed paths, completed tas
 - Dependency-cruiser: `npm install --save-dev dependency-cruiser`, `npx dependency-cruiser --init` in appropriate JS/TS repo. Review generated rules and pin dependencies. For Java ArchUnit add reviewed Maven/Gradle test dependency.
 - For other tools: use approved enterprise artifact registry or upstream pinned releases, local CLI, scan and license review. Don't execute remote script from arbitrary skill. See CI recipes for commands/gates.
 - ADF starter: unzip, `py -3 -m unittest discover -s tests -v`, `py -3 benchmarks/run_examples.py`, dry-run Install-Skills.ps1. Do not disable execution policies; use approved IT method.
-## 8. Quality and deployment
+## 8. Chất lượng và triển khai
 Quality gate matrix:
 - Build/type/lint: project-native, SonarQube as existing enterprise tool; mandatory configured threshold.
 - Testing: unit/integration/E2E, impact regression, critical acceptance/security tests; report baseline existing failures distinctly. Do not misrepresent skipped tests.
@@ -73,16 +73,16 @@ Quality gate matrix:
 - Review: independent reviewer supplies factual path/repro; human accept.
 - Release: protected PR latest SHA, stale approvals reset, no direct pushes, no production credentials in agent. Test rollback/migration; separate deployment by human, exact artifact.
 Sample starter CI templates deliberately inactive/unpinned until administrator config. Local helper is not enforcement, nor signed evidence; repository change can modify local scripts, ignored files may be invisible. Use independently managed runner/policy.
-## 9. Evidence from research/community
+## 9. Bằng chứng từ nghiên cứu và cộng đồng
 - [METR 2025 randomized study](https://arxiv.org/abs/2507.09089): 16 experienced OSS developers, 246 tasks; early-2025 AI tools increased completion time by 19% in that setting. Historical result, not current Claude/Codex performance. Takeaway: include mature codebases and user review time; not just greenfield demos.
 - [OpenAI SWE-bench Verified reassessment](https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/): test validity and contamination surfaced; use repo-specific hidden functional tests not public benchmark score alone.
 - Superpowers [release notes](https://github.com/obra/superpowers/blob/main/RELEASE-NOTES.md) describe skill/worktree changes and agent-written PR quality problems; tool maintainer evidence, not controlled comparison. Favor evidence-based review and update pins.
 - [LLMLingua issue 196](https://github.com/microsoft/LLMLingua/issues/196) illustrates sensitivity to compression parameters; community issue, not universal behavior.
 - Serena published evaluation is useful to design experiments, but maintainer evaluation is not independent. Verify in your workloads before adoption.
-## 10. Benchmark and implementation
+## 10. Benchmark và triển khai
 Package ships 22 automated unit/integration utility tests (all pass in Linux workspace) and 9 synthetic policy scenarios (all expected outcomes matched). These are not Claude/Codex runs. The 14-case comparative benchmark plan covers all key use cases incl. greenfield, bug, regression, architecture, security, enterprise API, resume, hotfix, Windows routing. Run A (existing tools), B (ADF), C (independent reviewer), D (semantic retrieval) on same fresh repo/task/model; use hidden tests, repeated sessions, record task success, regression, rework and human review time. No token telemetry requirement.
 Delivery: starter source, portable skills (8), PowerShell copy utility, policy profile, change/ADR/handoff/evidence templates, Mermaid and interactive HTML architecture explorer, CI smoke templates, PLM/AWC profile and implementation spec. No real organization config or credentials. External tools not installed/run; Windows script and live interactive browser not tested here; verify prior to enterprise use.
-## 11. Roadmap
+## 11. Lộ trình
 Week 1: baseline one synthetic and one approved repo; setup contracts/spec and Archify; define CI check owners; test risk boundaries.
 Week 2: run comparative core tasks, local retrieval (native vs Serena), independent reviewer, test/security gate configs, validate data routing.
 Week 3: protected CI pilot and adversarial tests, Windows validation; add company domain skills only based on verified cases; approve safe workflow.

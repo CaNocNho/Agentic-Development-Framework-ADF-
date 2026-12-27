@@ -1,24 +1,18 @@
-# Reviewed skill snapshots
+# Snapshot skill bên thứ ba đã kiểm tra
 
-These are source snapshots, copied without changing their `SKILL.md` behavior.
-They are optional: `Install-Skills.ps1` installs only ADF skills unless named
-with `-ExternalSkills`. Licenses are retained in `licenses/` and in each copied
-skill directory. Review the source
-again before updating a snapshot. Bundled hook files are inert unless a
-separate runtime configuration registers them; this installer does not do so.
-No plugins or MCP servers are installed.
+Các thư mục này là snapshot nguồn; nội dung `SKILL.md` được giữ nguyên. `Install-Skills.ps1` mặc định chỉ cài skill ADF; thêm `-ExternalSkills` để chọn skill bên thứ ba. License có trong `licenses/` và từng thư mục skill. Kiểm tra lại nguồn trước khi cập nhật snapshot. File hook đi kèm không hoạt động nếu chưa được runtime đăng ký; installer này không đăng ký hook, plugin hay MCP server.
 
-| Installed name | Source commit | Role and limitation |
+| Tên cài đặt | Commit nguồn | Vai trò và giới hạn |
 | --- | --- | --- |
-| prompt-master | `b9f82f6173b93bc6a2663c131262aa49150ca045` | Explicit prompt writing only; large skill, load on demand |
-| founder-* (11 skills) | `fd9385b0cfe1b96bebce3898fbd506d73eff5a9d` | Business and startup advice, not general skill selection |
-| i-have-adhd | `658a9d0ff51e087300d864d8fa3569426337f997` | Optional response format; plugin hooks not installed |
-| ponytail | `c01848810e995f356b91dfcf5d1d24fa8c5dda67` | Small complete code changes; task scope still governs |
-| unslop | `86c7e48a902b3ebab404a79489efdf16ae068773` | UI polish; bundled scripts are present but not auto-run; CC BY 4.0 attribution retained |
-| self-improvement | `e7a90d99bf728bd500468830aeab3940259c9399` | Captures errors and corrections; ADF still requires developer approval before knowledge promotion; hooks not registered |
-| Context Engineering (24 skills) | `0129d834c3f03effb7567ab54560ab67c5aa4048` | Optional memory, compression, retrieval and evaluation techniques; install individually |
+| prompt-master | `b9f82f6173b93bc6a2663c131262aa49150ca045` | Chỉ dùng khi viết/cải tiến prompt; skill lớn, nạp theo nhu cầu |
+| founder-* (11 skill) | `fd9385b0cfe1b96bebce3898fbd506d73eff5a9d` | Cố vấn kinh doanh/startup, không phải bộ chọn skill chung |
+| i-have-adhd | `658a9d0ff51e087300d864d8fa3569426337f997` | Định dạng câu trả lời tùy chọn; không cài hook plugin |
+| ponytail | `c01848810e995f356b91dfcf5d1d24fa8c5dda67` | Thay đổi code nhỏ nhưng đầy đủ; vẫn theo phạm vi tác vụ |
+| unslop | `86c7e48a902b3ebab404a79489efdf16ae068773` | Chỉnh UI; có script nhưng không tự chạy; giữ ghi công CC BY 4.0 |
+| self-improvement | `e7a90d99bf728bd500468830aeab3940259c9399` | Ghi lỗi và phản hồi; ADF vẫn yêu cầu developer duyệt trước khi nâng thành tri thức lâu dài |
+| Context Engineering (24 skill) | `0129d834c3f03effb7567ab54560ab67c5aa4048` | Kỹ thuật memory, nén context, truy xuất, đánh giá; cài từng skill cần dùng |
 
-Source URLs, in table order:
+URL nguồn theo thứ tự trong bảng:
 
 - https://github.com/nidhinjs/prompt-master
 - https://github.com/Jakeschincariol/founder-skill
@@ -28,16 +22,6 @@ Source URLs, in table order:
 - https://github.com/pskoett/pskoett-ai-skills/tree/main/skills/self-improvement
 - https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering
 
-The previous `napkin` and `mem-search` snapshots were replaced at the
-developer's request. Self-improvement normally writes `.learnings/` files;
-the repo-local ADF error record remains the canonical capture for this
-framework. Do not let a third-party skill auto-promote observations into
-AGENTS.md, policy or another persistent rule. The Context Engineering
-collection is for agent-system design and debugging, not a cross-session
-memory database by itself.
+Theo yêu cầu developer, snapshot `napkin` và `mem-search` cũ đã được thay thế. `self-improvement` thường ghi vào `.learnings/`; trong ADF, bản ghi lỗi ở `.adf/` vẫn là nơi ghi nhận chuẩn. Không để skill bên thứ ba tự nâng quan sát thành `AGENTS.md`, policy hoặc quy tắc lâu dài khác. Bộ Context Engineering giúp thiết kế/gỡ lỗi hệ thống agent, nhưng tự nó không phải cơ sở dữ liệu memory xuyên phiên.
 
-`awesome-design-md` is a collection of brand-derived `DESIGN.md` references,
-not a skill. Its source is https://github.com/voltagent/awesome-design-md.
-Select a visual direction deliberately for each product; do not copy a brand's
-identity into a new product by default. Its reference collection is linked,
-not bundled.
+`awesome-design-md` là bộ tài liệu `DESIGN.md` phân tích phong cách thương hiệu, không phải skill. Nguồn: https://github.com/voltagent/awesome-design-md. Chọn hướng giao diện cho từng sản phẩm một cách có chủ đích; không mặc định sao chép nhận diện của thương hiệu khác.

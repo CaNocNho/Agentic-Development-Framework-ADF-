@@ -1,10 +1,12 @@
-# Optional enterprise profile: PLM / Teamcenter / AWC
-Use only for authorized internal repositories. These are review prompts, not invented Siemens API contracts.
-- Record exact Teamcenter/AWC release and local customization version.
-- Verify service method, namespace, parameter schema and failure/partial-error behavior against local SDK/OOTB examples. If missing, ask developer for authoritative reference.
-- Map UI View/ViewModel, JS service, command/anchor/placement, data provider, SOA/ITK, object model, preferences/config and DB/report path when relevant.
-- Trace change from user event -> action -> service -> response/error -> state update -> UI refresh. Include unaffected variants and permissions.
-- Capture local domain patterns with path/symbol/line and version; use read-only knowledge MCP only after approval. Do not expose PLM business data, token, host URL or customer code to unapproved cloud.
-- Test cases: column configuration retrieval/reset, missing field/object type, refresh on vehicle group, error and permission paths, valid variant and negative variant; exact expected behavior must come from spec. Mock control/evidence for SDK unavailable.
-- Commonality report example invariant: sum weighted numerator and denominator before division, zero base behavior, variant ALL semantics. Confirm requirements in current repo instead of relying on prior conversation.
-- Use JS/AMD-aware dependency-cruiser where compatible; dynamic AWC links require custom manifest parser and runtime/contract tests. Teamcenter SOA schemas/ITK headers and SQL lineage may require local adapters; language server alone cannot infer business relationships.
+# Profile doanh nghiệp tùy chọn: PLM / Teamcenter / AWC
+
+Chỉ dùng với repo nội bộ đã được phép. Các mục dưới đây là câu hỏi để review, không phải contract API Siemens do ADF tự suy đoán.
+
+- Ghi đúng phiên bản Teamcenter/AWC và phiên bản tùy biến tại dự án.
+- Đối chiếu method dịch vụ, namespace, schema tham số và hành vi lỗi/partial error với SDK hoặc ví dụ OOTB tại chỗ. Nếu thiếu, hỏi developer về nguồn có thẩm quyền.
+- Lập bản đồ UI View/ViewModel, JS service, command/anchor/placement, data provider, SOA/ITK, object model, preference/config và đường đi tới DB/báo cáo khi liên quan.
+- Truy vết từ sự kiện người dùng → action → service → response/lỗi → cập nhật state → refresh UI. Bao gồm cả biến thể không bị ảnh hưởng và quyền truy cập.
+- Ghi mẫu domain cục bộ kèm đường dẫn/symbol/dòng và phiên bản; chỉ dùng knowledge MCP dạng chỉ đọc sau khi được duyệt. Không gửi dữ liệu nghiệp vụ PLM, token, URL máy chủ hoặc code khách hàng tới cloud chưa được phép.
+- Trường hợp test: lấy/reset cấu hình cột, thiếu field/object type, refresh theo nhóm xe, luồng lỗi/quyền, biến thể hợp lệ/không hợp lệ. Hành vi kỳ vọng chính xác phải lấy từ spec. Ghi cách mock và bằng chứng khi không có SDK.
+- Bất biến ví dụ cho báo cáo commonality: cộng tử số và mẫu số có trọng số trước khi chia; xác định hành vi khi mẫu số bằng 0 và ý nghĩa của biến thể ALL. Xác nhận lại trong repo hiện tại, không dựa vào hội thoại trước.
+- Dùng dependency-cruiser hỗ trợ JS/AMD khi phù hợp; liên kết động của AWC cần parser manifest riêng và test runtime/contract. Schema SOA, header ITK và SQL lineage có thể cần adapter cục bộ; language server không tự suy ra quan hệ nghiệp vụ.

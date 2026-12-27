@@ -1,10 +1,11 @@
-# Handoff — CHANGE-ID
-- Base SHA / working tree fingerprint:
-- Approved spec / plan / scope references:
-- Decisions and ADRs:
-- Changed paths and reason:
-- Completed tasks / remaining tasks:
-- Tests executed (command, exit code, artifact):
-- Known failures / blocked checks:
-- Next action (one concrete task):
-- Data classification / allowed environment:
+# Bàn giao — CHANGE-ID
+
+- Base SHA / dấu vân tay working tree:
+- Tham chiếu spec / kế hoạch / phạm vi đã duyệt:
+- Quyết định và ADR:
+- Đường dẫn đã sửa và lý do:
+- Việc đã xong / việc còn lại:
+- Test đã chạy (lệnh, exit code, artifact):
+- Lỗi đã biết / kiểm tra đang bị chặn:
+- Bước tiếp theo (một việc cụ thể):
+- Phân loại dữ liệu / môi trường được phép:
