@@ -117,6 +117,8 @@ Memory nằm trong `.adf/` của **repo đích**. `memory-search` chỉ trả v�
 
 `adf-graphify` được cài cùng các skill ADF. Nó chỉ hướng dẫn truy xuất graph cục bộ, **không cài runtime** và không tự tạo graph. Trong CMD tại repo đích:
 
+Graphify 0.9.134 yêu cầu Python `>=3.11.5,<3.15`; kiểm tra `python --version` trong môi trường sẽ cài trước. Python 3.15 chưa được bản này hỗ trợ. Cài Graphify vào một venv Python tương thích, rồi chạy:
+
 ```bat
 python -m pip install graphifyy
 set GRAPHIFY_OUT=.adf/graphify-out
@@ -126,7 +128,7 @@ graphify extract . --code-only
 graphify query "module nào gọi hàm xử lý đăng nhập?" --budget 1200
 ```
 
-Trước khi chạy `extract`, xác định đường dẫn được phép và loại trừ bí mật/dữ liệu production. `--code-only` bỏ qua tài liệu, PDF và media; `GRAPHIFY_BACKEND=none` ngăn tự chọn API key cloud. Kết quả nằm trong `.adf/graphify-out/` của repo. Graph là chỉ mục tái tạo được, không thay thế spec, source hay memory đã duyệt. Graphify là dependency tùy chọn; nếu chưa cài, dùng `rg`/LSP. Lệnh trên chưa phải bằng chứng tiết kiệm token; cần đo trên cùng tập câu hỏi trước khi kết luận. Xem [nguồn và phiên bản pin](../third_party/README.md).
+Trước khi chạy `extract`, xác định đường dẫn được phép và loại trừ bí mật/dữ liệu production. `--code-only` bỏ qua tài liệu, PDF và media; `GRAPHIFY_BACKEND=none` ngăn tự chọn API key cloud. Kết quả nằm trong `.adf/graphify-out/` của repo. Lệnh `extract` tạo `graph.json`; nếu cần báo cáo cộng đồng, làm theo lệnh `cluster-only` mà Graphify in ra sau khi lập chỉ mục. Graph là chỉ mục tái tạo được, không thay thế spec, source hay memory đã duyệt. Graphify là dependency tùy chọn; nếu chưa cài, dùng `rg`/LSP. Lệnh trên chưa phải bằng chứng tiết kiệm token; cần đo trên cùng tập câu hỏi trước khi kết luận. Xem [nguồn và phiên bản pin](../third_party/README.md).
 
 Ba skill Obsidian chỉ về **định dạng file** (`obsidian-markdown`, `obsidian-bases`, `json-canvas`) có thể cài riêng bằng CMD, từ thư mục ADF:
 
