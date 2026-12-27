@@ -113,6 +113,33 @@ adf error-add --root . --id ERR-001 --symptom "Mô tả lỗi agent" --evidence 
 
 Memory nằm trong `.adf/` của **repo đích**. `memory-search` chỉ trả về ID, trạng thái và bước tiếp theo để tránh nạp toàn bộ lịch sử vào context. Bản ghi lỗi có trạng thái `observed`; nó chưa trở thành quy tắc được xác minh. Tự quyết định có đưa `.adf/` vào Git hay giữ cục bộ sau khi kiểm tra dữ liệu trong đó. ADF starter bỏ qua `.adf/` bằng `.gitignore` của chính nó; installer không sửa `.gitignore` của repo đích.
 
+## Graphify và Obsidian (tùy chọn)
+
+`adf-graphify` được cài cùng các skill ADF. Nó chỉ hướng dẫn truy xuất graph cục bộ, **không cài runtime** và không tự tạo graph. Trong CMD tại repo đích:
+
+Graphify 0.9.134 yêu cầu Python `>=3.11.5,<3.15`; kiểm tra `python --version` trong môi trường sẽ cài trước. Python 3.15 chưa được bản này hỗ trợ. Cài Graphify vào một venv Python tương thích, rồi chạy:
+
+```bat
+python -m pip install graphifyy
+set GRAPHIFY_OUT=.adf/graphify-out
+set GRAPHIFY_BACKEND=none
+set GRAPHIFY_QUERY_LOG_DISABLE=1
+graphify extract . --code-only
+graphify query "module nào gọi hàm xử lý đăng nhập?" --budget 1200
+```
+
+Trước khi chạy `extract`, xác định đường dẫn được phép và loại trừ bí mật/dữ liệu production. `--code-only` bỏ qua tài liệu, PDF và media; `GRAPHIFY_BACKEND=none` ngăn tự chọn API key cloud. Kết quả nằm trong `.adf/graphify-out/` của repo. Lệnh `extract` tạo `graph.json`; nếu cần báo cáo cộng đồng, làm theo lệnh `cluster-only` mà Graphify in ra sau khi lập chỉ mục. Graph là chỉ mục tái tạo được, không thay thế spec, source hay memory đã duyệt. Graphify là dependency tùy chọn; nếu chưa cài, dùng `rg`/LSP. Lệnh trên chưa phải bằng chứng tiết kiệm token; cần đo trên cùng tập câu hỏi trước khi kết luận. Xem [nguồn và phiên bản pin](../third_party/README.md).
+
+Ba skill Obsidian chỉ về **định dạng file** (`obsidian-markdown`, `obsidian-bases`, `json-canvas`) có thể cài riêng bằng CMD, từ thư mục ADF:
+
+```bat
+xcopy /E /I third_party\skills\obsidian-markdown D:\duong-dan-repo\.agents\skills\obsidian-markdown
+xcopy /E /I third_party\skills\obsidian-bases D:\duong-dan-repo\.agents\skills\obsidian-bases
+xcopy /E /I third_party\skills\json-canvas D:\duong-dan-repo\.agents\skills\json-canvas
+```
+
+Thay `D:\duong-dan-repo` bằng đường dẫn thật và chỉ sao chép skill cần dùng. Nếu repo đã có skill cùng tên, xem diff trước khi cập nhật; `xcopy` có thể hỏi ghi đè. Các skill định dạng không tự mở Obsidian hay đọc vault. Chỉ tạo note trong vault được bạn chỉ định; không tự đồng bộ/xuất bản hay xem toàn bộ vault làm memory. Memory chuẩn của ADF vẫn là `.adf/`.
+
 ## 7. Review kết quả trước khi giao code
 
 Trong repo đích, xem `git status`, `git diff`, các test agent đã chạy và file ngoài phạm vi. Dùng `adf verify` chỉ khi đã có manifest thay đổi dựa trên [template](../templates/change.json) và policy kiểm tra do bạn quản lý; `profiles/policy.demo.json` chỉ là ví dụ chặn gate còn thiếu. Bằng chứng cục bộ chưa thay thế CI, review độc lập hoặc quyền quyết định phát hành của bạn.

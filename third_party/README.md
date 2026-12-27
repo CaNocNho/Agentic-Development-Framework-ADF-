@@ -11,6 +11,7 @@ Các thư mục này là snapshot nguồn; nội dung `SKILL.md` được giữ 
 | unslop | `86c7e48a902b3ebab404a79489efdf16ae068773` | Chỉnh UI; có script nhưng không tự chạy; giữ ghi công CC BY 4.0 |
 | self-improvement | `e7a90d99bf728bd500468830aeab3940259c9399` | Ghi lỗi và phản hồi; ADF vẫn yêu cầu developer duyệt trước khi nâng thành tri thức lâu dài |
 | Context Engineering (24 skill) | `0129d834c3f03effb7567ab54560ab67c5aa4048` | Kỹ thuật memory, nén context, truy xuất, đánh giá; cài từng skill cần dùng |
+| obsidian-markdown, obsidian-bases, json-canvas | `43d0e1faa2c671b07264cfd5e2406d6f5745eba5` | Chỉ mô tả định dạng note/Bases/Canvas; cài tùy chọn, không cần Obsidian chạy |
 
 URL nguồn theo thứ tự trong bảng:
 
@@ -21,6 +22,11 @@ URL nguồn theo thứ tự trong bảng:
 - https://github.com/heydamir/unslop
 - https://github.com/pskoett/pskoett-ai-skills/tree/main/skills/self-improvement
 - https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering
+- https://github.com/obsidianmd/obsidian-skills
+
+Graphify được tích hợp qua skill ADF `adf-graphify`, pin nguồn `64c17f0f08cccbb0ac08a538d5879ddf136c4352` tại https://github.com/Graphify-Labs/graphify. Không sao chép runtime Graphify; cần cài `graphifyy` riêng nếu muốn lập chỉ mục. Skill gốc của Graphify có workflow shell, backend LLM và chức năng cloud; ADF dùng adapter cục bộ để phù hợp chính sách dữ liệu và CMD. License nguồn lưu ở `licenses/graphify.LICENSE`.
+
+Chỉ snapshot ba skill Obsidian về **định dạng**. `obsidian-cli`, `obsidian-headless`, `defuddle`, `knap` chưa tích hợp vì cần ứng dụng, mạng, đồng bộ/xuất bản hoặc dependency bổ sung. Nội dung vault chỉ đọc khi người dùng chỉ định; không tự nhập vào `.adf/` hoặc gửi cho model. License lưu ở `licenses/obsidian-skills.LICENSE`.
 
 Theo yêu cầu developer, snapshot `napkin` và `mem-search` cũ đã được thay thế. `self-improvement` thường ghi vào `.learnings/`; trong ADF, bản ghi lỗi ở `.adf/` vẫn là nơi ghi nhận chuẩn. Không để skill bên thứ ba tự nâng quan sát thành `AGENTS.md`, policy hoặc quy tắc lâu dài khác. Bộ Context Engineering giúp thiết kế/gỡ lỗi hệ thống agent, nhưng tự nó không phải cơ sở dữ liệu memory xuyên phiên.
 
