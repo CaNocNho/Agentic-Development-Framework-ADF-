@@ -1,0 +1,13 @@
+{
+  "protected": ["AGENTS.md", "CLAUDE.md", ".agents/", ".claude/", ".codex/", ".github/", ".gitlab-ci.yml", "ci/", "adf/", "profiles/", "skills/", "tests/test_adf.py"],
+  "required": {
+    "small": ["unit"],
+    "standard": ["unit", "integration", "architecture"],
+    "high": ["unit", "integration", "architecture", "e2e", "security", "dependency", "license", "performance"]
+  },
+  "checks": {
+    "unit": {"argv": ["$PYTHON", "-m", "unittest", "discover", "-s", "tests"], "timeout": 120},
+    "integration": null, "architecture": null, "e2e": null, "security": null, "dependency": null,
+    "license": null, "performance": null
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "id": "CR-001",
+  "risk": "standard",
+  "classification": "restricted",
+  "base": "REPLACE_WITH_FULL_GIT_COMMIT_SHA",
+  "scope": ["src/", "tests/"],
+  "context": [
+    {"path": "docs/architecture.md", "classification": "restricted"}
+  ]
+}

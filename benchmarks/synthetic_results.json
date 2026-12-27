@@ -1,0 +1,52 @@
+{
+  "type": "synthetic local policy scenarios; not coding-agent benchmarks",
+  "results": [
+    {
+      "case": "Curated approved context",
+      "expected": true,
+      "matched": true
+    },
+    {
+      "case": "Restricted source denied cloud",
+      "expected": true,
+      "matched": true
+    },
+    {
+      "case": "Byte bound",
+      "expected": true,
+      "matched": true
+    },
+    {
+      "case": "Scope valid",
+      "expected": true,
+      "matched": true
+    },
+    {
+      "case": "Regression scope violation",
+      "expected": true,
+      "matched": true
+    },
+    {
+      "case": "CI tampering path",
+      "expected": true,
+      "matched": true
+    },
+    {
+      "case": "Configured check succeeds",
+      "expected": true,
+      "matched": true
+    },
+    {
+      "case": "Absent required gate blocked",
+      "expected": true,
+      "matched": true
+    },
+    {
+      "case": "Failing regression gate blocked",
+      "expected": true,
+      "matched": true
+    }
+  ],
+  "passed": 9,
+  "total": 9
+}

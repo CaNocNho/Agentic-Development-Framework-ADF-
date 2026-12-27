@@ -1,0 +1,13 @@
+# TEMPLATE ONLY. Replace image digest with approved internal digest.
+# Tests ADF starter only, not release readiness.
+stages: [test]
+starter-tests:
+  stage: test
+  image: python:3.12-slim@sha256:REPLACE_WITH_APPROVED_DIGEST
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+  script:
+    - python -m unittest discover -s tests -v
+    - python benchmarks/run_examples.py
+  allow_failure: false
+# No deployments. Use an unprivileged runner with Git available; enforce project-specific checks in trusted pipeline.

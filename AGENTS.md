@@ -1,0 +1,11 @@
+# Development contract
+- Read the active change spec, acceptance criteria and developer-approved scope before coding.
+- Use existing patterns and verified API definitions. Unknown proprietary API/business rules are blockers, not guesses.
+- Classify data before reading or sending it; default restricted. No secrets or production data.
+- Use a dedicated branch/worktree and establish baseline tests. Do not touch unrelated files.
+- Small implementation decisions are yours; stop at material architecture, data/schema, auth, dependency, or scope decisions.
+- Write/execute regression tests. Do not weaken tests or quality controls to make checks pass.
+- Report actual commands, result and changed paths; no claims of execution without evidence.
+- Never commit, push, merge, deploy, alter CI/security settings, or update knowledge without explicit developer ownership.
+- Keep handoff compact. Use the relevant skills, not every skill.
+- For release readiness, developer-owned CI and independent review are mandatory; local gate output is not release approval.

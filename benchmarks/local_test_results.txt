@@ -1,0 +1,27 @@
+test_case_insensitive_protected (test_adf.ADFTests.test_case_insensitive_protected) ... ok
+test_context_budget (test_adf.ADFTests.test_context_budget) ... ok
+test_context_entry_route (test_adf.ADFTests.test_context_entry_route) ... ok
+test_context_invalid_class (test_adf.ADFTests.test_context_invalid_class) ... ok
+test_context_restricted_cloud (test_adf.ADFTests.test_context_restricted_cloud) ... ok
+test_context_restricted_local (test_adf.ADFTests.test_context_restricted_local) ... ok
+test_context_valid (test_adf.ADFTests.test_context_valid) ... ok
+test_gate_failed (test_adf.ADFTests.test_gate_failed) ... ok
+test_gate_missing (test_adf.ADFTests.test_gate_missing) ... ok
+test_gate_no_config (test_adf.ADFTests.test_gate_no_config) ... ok
+test_gate_pass (test_adf.ADFTests.test_gate_pass) ... ok
+test_git_untracked_and_modified (test_adf.ADFTests.test_git_untracked_and_modified) ... ok
+test_no_absolute (test_adf.ADFTests.test_no_absolute) ... ok
+test_no_duplicate (test_adf.ADFTests.test_no_duplicate) ... ok
+test_no_secrets (test_adf.ADFTests.test_no_secrets) ... ok
+test_no_traversal (test_adf.ADFTests.test_no_traversal) ... ok
+test_protected (test_adf.ADFTests.test_protected) ... ok
+test_report_mutation_blocks (test_adf.ADFTests.test_report_mutation_blocks) ... ok
+test_report_never_releases (test_adf.ADFTests.test_report_never_releases) ... ok
+test_report_scope_blocks (test_adf.ADFTests.test_report_scope_blocks) ... ok
+test_scope_allowed (test_adf.ADFTests.test_scope_allowed) ... ok
+test_scope_outside (test_adf.ADFTests.test_scope_outside) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 0.256s
+
+OK
