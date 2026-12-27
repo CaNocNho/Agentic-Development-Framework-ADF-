@@ -161,6 +161,18 @@ def verify(root, manifest, policy):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     sub=parser.add_subparsers(dest="action",required=True)
+    p=sub.add_parser("start",help="Create a repo-local task checkpoint; optionally launch an agent")
+    p.add_argument("--root",default=".");p.add_argument("--id",required=True);p.add_argument("--request",required=True)
+    p.add_argument("--classification",choices=LEVELS,default="restricted")
+    p.add_argument("--run",action="store_true");p.add_argument("--route",choices=("cloud","local"))
+    p.add_argument("--agent",choices=("auto","codex","claude"),default="auto")
+    p.add_argument("--local-provider",choices=("ollama","lmstudio"))
+    p=sub.add_parser("memory-search",help="Search bounded repo-local task summaries")
+    p.add_argument("--root",default=".");p.add_argument("--query",required=True)
+    p.add_argument("--limit",type=int,default=10)
+    p=sub.add_parser("error-add",help="Record an observed agent error in repo-local memory")
+    p.add_argument("--root",default=".");p.add_argument("--id",required=True)
+    p.add_argument("--symptom",required=True);p.add_argument("--evidence",required=True)
     p=sub.add_parser("context");p.add_argument("--root",default=".");p.add_argument("--manifest",required=True)
     p.add_argument("--route",choices=ROUTES,default="local");p.add_argument("--max-bytes",type=int,default=24000)
     p=sub.add_parser("verify");p.add_argument("--root",default=".");p.add_argument("--manifest",required=True)
@@ -168,6 +180,25 @@ def main():
     a=parser.parse_args()
     try:
         root=Path(a.root).resolve()
+        if a.action=="start":
+            from adf.start import start
+            if a.run:
+                from adf.runner import command, launch
+                command(root,a.id,a.classification,a.route,a.agent,a.local_provider)
+            elif a.route or a.local_provider:
+                raise ValueError("--route and --local-provider require --run")
+            print(start(root,a.request,a.id,a.classification))
+            if a.run:
+                return launch(root,a.id,a.classification,a.route,a.agent,a.local_provider)
+            return 0
+        if a.action=="memory-search":
+            from adf.start import search
+            print(json.dumps(search(root,a.query,a.limit),indent=2,ensure_ascii=False))
+            return 0
+        if a.action=="error-add":
+            from adf.start import record_error
+            print(record_error(root,a.id,a.symptom,a.evidence))
+            return 0
         m=load(a.manifest)
         if a.action=="context":
             print(context_pack(root,m,a.route,a.max_bytes))
