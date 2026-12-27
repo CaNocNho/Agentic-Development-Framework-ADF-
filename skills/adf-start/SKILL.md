@@ -4,7 +4,11 @@ description: Start a scoped coding task with repo-local memory and a short, revi
 ---
 # adf-start
 
-Run `adf start --root . --id <ID> --request <request>` in the target repo.
+Use this skill for a long coding task or one that needs a checkpoint across sessions.
+For a small change, follow the applicable skill without creating a task.
+From CMD at the target repo root, run `adf.cmd start --root . --id <ID> --request <request>`.
+The repo-local launcher is created by the ADF installer; if it is absent, report
+the blocker and continue only with steps that do not need a task checkpoint.
 To launch an agent, add `--run` and an explicit `--route`. Cloud requires
 `--classification public`; local requires a configured Codex OSS provider.
 Read the resulting `.adf/tasks/<ID>.json` and the active spec. Classify data;

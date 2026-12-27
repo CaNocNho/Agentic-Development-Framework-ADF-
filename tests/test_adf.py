@@ -93,6 +93,36 @@ class ADFTests(unittest.TestCase):
         (source/"skills/adf-start/SKILL.md").write_text("skill",encoding="utf-8")
         target.mkdir()
         with self.assertRaises(ValueError): install_skills(source,target,external_skills=("../escape",))
+    def test_install_creates_codex_defaults_and_working_cmd_launcher(self):
+        source=Path(__file__).resolve().parents[1]
+        target=self.root/"target"
+        target.mkdir()
+        preview=install_skills(source,target,dry_run=True)
+        self.assertEqual("would_create",next(a for a in preview if a["skill"]=="codex-defaults")["status"])
+        self.assertFalse((target/"AGENTS.md").exists())
+        install_skills(source,target)
+        self.assertIn("README.md",(target/"AGENTS.md").read_text(encoding="utf-8"))
+        self.assertTrue((target/"adf.cmd").is_file())
+        if sys.platform == "win32":
+            done=subprocess.run(["cmd","/c","adf.cmd","--help"],cwd=target,
+                                capture_output=True,text=True)
+            self.assertEqual(0,done.returncode,done.stderr)
+            self.assertIn("install-skills",done.stdout)
+            created=subprocess.run(["cmd","/c","adf.cmd","start","--root",".",
+                                    "--id","UI-1","--request","Review repo"],cwd=target,
+                                   capture_output=True,text=True)
+            self.assertEqual(0,created.returncode,created.stderr)
+            self.assertTrue((target/".adf/tasks/UI-1.json").is_file())
+    def test_install_preserves_existing_agents_md_and_proposes_merge(self):
+        source=Path(__file__).resolve().parents[1]
+        target=self.root/"target"
+        target.mkdir()
+        (target/"AGENTS.md").write_text("Existing project rules\n",encoding="utf-8")
+        actions=install_skills(source,target)
+        proposal=next(a for a in actions if a["skill"]=="codex-defaults")
+        self.assertEqual("needs_review",proposal["status"])
+        self.assertIn("README.md",proposal["proposal"])
+        self.assertEqual("Existing project rules\n",(target/"AGENTS.md").read_text(encoding="utf-8"))
     def test_context_restricted_cloud(self):
         self.m["classification"]="restricted"
         with self.assertRaises(ValueError): context_pack(self.root,self.m,"cloud",1000)

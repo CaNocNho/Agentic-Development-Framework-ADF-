@@ -189,7 +189,7 @@ def main():
             actions=install_skills(Path(a.source_root),Path(a.target_repo),a.agent,
                                    tuple(a.external_skill),a.dry_run)
             print(json.dumps({"actions":actions,
-                "next_step":"Mở repo đích trong Codex UI và mô tả yêu cầu. Đọc repo/chạy app local không cần file .adf/tasks; lệnh cài skill không tạo task."},
+                "next_step":"Mở phiên Codex UI mới trong repo đích và mô tả yêu cầu. Kiểm tra AGENTS.md nếu báo needs_review; adf.cmd chạy từ CMD ở root repo. Việc nhỏ không cần .adf/tasks."},
                 indent=2,ensure_ascii=False))
             return 0
         root=Path(a.root).resolve()
