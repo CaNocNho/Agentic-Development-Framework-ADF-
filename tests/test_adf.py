@@ -7,6 +7,8 @@ import unittest
 import subprocess
 import sys
 from adf.cli import context_pack, scope_check, run_checks, safe_path, changes, verify
+from adf.start import start, search, record_error
+from adf.runner import command
 
 class ADFTests(unittest.TestCase):
     def setUp(self):
@@ -21,6 +23,55 @@ class ADFTests(unittest.TestCase):
                 "checks":{"unit":{"argv":["$PYTHON","-c","print('passed')"]}}}
     def test_context_valid(self):
         self.assertIn("business rule",context_pack(self.root,self.m,"cloud",1000))
+    def test_start_creates_restricted_memory(self):
+        path=start(self.root,"Build an app","TASK-1")
+        task=json.loads(path.read_text(encoding="utf-8"))
+        index=json.loads((self.root/".adf/index.json").read_text(encoding="utf-8"))
+        self.assertEqual("restricted",task["classification"])
+        self.assertEqual("intake",task["status"])
+        self.assertEqual(["TASK-1"],index["tasks"])
+    def test_start_rejects_duplicate_and_invalid_id(self):
+        start(self.root,"First","TASK-1")
+        with self.assertRaises(ValueError): start(self.root,"Again","TASK-1")
+        with self.assertRaises(ValueError): start(self.root,"Bad","../escape")
+    def test_memory_search_returns_bounded_metadata(self):
+        start(self.root,"Build a shop MVP","SHOP-1")
+        self.assertEqual(["SHOP-1"],[x["id"] for x in search(self.root,"shop")])
+        self.assertEqual([],search(self.root,"secret"))
+        with self.assertRaises(ValueError): search(self.root,"shop",0)
+    def test_start_rejects_symlinked_memory(self):
+        outside=Path(self.tmp.name).parent / (self.root.name + "-outside")
+        try:
+            (self.root/".adf").symlink_to(outside, target_is_directory=True)
+        except (OSError, NotImplementedError):
+            self.skipTest("Symlinks unavailable")
+        with self.assertRaises(ValueError): start(self.root,"Build","TASK-1")
+    def test_error_memory_stays_observed(self):
+        path=record_error(self.root,"ERR-1","Agent invented an API","test_api.py failed")
+        record=json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual("observed",record["status"])
+        self.assertIsNone(record["verified_fix"])
+        with self.assertRaises(ValueError): record_error(self.root,"ERR-1","again","evidence")
+        with self.assertRaises(ValueError): record_error(self.root,"../escape","bad","evidence")
+    def test_runner_requires_explicit_public_cloud_route(self):
+        fake=lambda name: name + ".exe"
+        with self.assertRaises(ValueError): command(self.root,"TASK-1","restricted","cloud",which=fake)
+        with self.assertRaises(ValueError): command(self.root,"TASK-1","public",None,which=fake)
+        args=command(self.root,"TASK-1","public","cloud",which=fake)
+        self.assertEqual("codex.exe",args[0])
+        self.assertIn(".adf/tasks/TASK-1.json",args[-1])
+    def test_runner_local_requires_explicit_provider(self):
+        fake=lambda name: name + ".exe"
+        with self.assertRaises(ValueError): command(self.root,"TASK-1","restricted","local",which=fake)
+        args=command(self.root,"TASK-1","restricted","local",local_provider="ollama",which=fake)
+        self.assertIn("--oss",args)
+    def test_runner_detects_claude_when_codex_missing(self):
+        fake=lambda name: "claude.exe" if name == "claude" else None
+        args=command(self.root,"TASK-1","public","cloud",which=fake)
+        self.assertEqual(["claude.exe","--permission-mode","default"],args[:3])
+    def test_start_can_classify_public(self):
+        task=json.loads(start(self.root,"Public demo","PUBLIC-1","public").read_text(encoding="utf-8"))
+        self.assertEqual("public",task["classification"])
     def test_context_restricted_cloud(self):
         self.m["classification"]="restricted"
         with self.assertRaises(ValueError): context_pack(self.root,self.m,"cloud",1000)

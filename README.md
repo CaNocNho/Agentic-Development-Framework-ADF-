@@ -1,12 +1,22 @@
-# Agentic Development Framework (ADF) – Starter 0.1
+# Agentic Development Framework (ADF) – Starter 0.2
 **Controlled vibe coding** for Claude Code + Codex, Windows-first, language-neutral. Date: 2026-12-27.
 
 ## What's runnable?
 - Standard-library Python CLI: curated local context pack; git scope audit; execute trusted configured checks; report tied to source snapshot. Local checks never authorize release.
-- 22 automated utility tests; synthetic scenario benchmark; portable skill source; setup script; contracts, profiles, diagrams, handoff/ADR/evidence templates.
+- Automated utility tests; synthetic scenario benchmark; portable skill source; setup script; contracts, profiles, diagrams, handoff/ADR/evidence templates.
 - CI recipes are examples; integrating organization-approved scanners and real project tests remains a required onboarding task. No autonomous commit/push/merge/deployment. No credentials or proprietary code included.
 
 ## Windows quick start (PowerShell)
+For the personal CLI, install this package in an approved Python 3.10+
+environment with `python -m pip install -e .`, then run
+`adf start --root C:\path\to\repo --id TASK-001 --request "Build an MVP"`.
+It creates a repo-local `.adf/` task checkpoint. Add `--run --route cloud
+--classification public` only for a repo you have classified public; for a
+local Codex provider use `--run --route local --local-provider ollama` (or
+`lmstudio`). See
+`docs/LOCAL_INTEGRATIONS.md` for the five local tool adapters and current
+third-party skill snapshots. External skills are opt-in during installation.
+
 Requires Git, Python 3.10+, PowerShell; Node 18+ for Archify, uv for Spec Kit/Serena. Verify packages and pin approved releases before installing. Extract into a disposable folder.
 ```powershell
 py -3 -m unittest discover -s tests -v
@@ -15,7 +25,7 @@ py -3 -m adf.cli --help
 .\Install-Skills.ps1 -TargetRepo C:\path\to\sandbox-repo -Agent both -WhatIf
 # After inspecting the copies, rerun without -WhatIf.
 ```
-The installer copies only original ADF skills, never overwrites existing skills and does not install external plugins or modify settings. In a repo with existing AGENTS.md/CLAUDE.md, merge relevant rules manually (do not replace).
+The installer copies ADF skills by default; use `-ExternalSkills` to select reviewed third-party skill snapshots. It never overwrites existing skills or modifies settings. In a repo with existing AGENTS.md/CLAUDE.md, merge relevant rules manually (do not replace).
 
 For a new target repository, copy `adf/`, `templates/`, `profiles/` and appropriate docs. Prefer an owner-maintained central tool invocation rather than accepting policy/scripts from an untrusted PR. Create a change manifest outside the tracked repo or in its ignored .adf directory; fill the base SHA (`git rev-parse HEAD`), scope, risk, classification, and explicit paths. The base must refer to the intended baseline.
 ```powershell
