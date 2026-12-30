@@ -183,12 +183,35 @@ def main():
     p=sub.add_parser("graph-build",help="Build a local code-only graph and optional Obsidian vault")
     p.add_argument("--root",default=".");p.add_argument("--graphify-bin")
     p.add_argument("--obsidian",action="store_true")
+    p.add_argument("--vault-root",help="Existing shared Obsidian vault")
+    p=sub.add_parser("skill-catalog",help="List short ADF and external skill metadata")
+    p.add_argument("--source-root",default=str(Path(__file__).resolve().parents[1]))
+    p.add_argument("--query",default="");p.add_argument("--limit",type=int,default=20)
+    p=sub.add_parser("skill-read",help="Read one selected skill with a byte limit")
+    p.add_argument("--source-root",default=str(Path(__file__).resolve().parents[1]))
+    p.add_argument("--name",required=True);p.add_argument("--max-bytes",type=int,default=16000)
+    p.add_argument("--start-line",type=int,default=1);p.add_argument("--count",type=int)
+    p=sub.add_parser("find-files",help="Find matching file names with bounded output")
+    p.add_argument("--root",default=".");p.add_argument("--query",required=True)
+    p.add_argument("--limit",type=int,default=30)
+    p=sub.add_parser("find-text",help="Find literal text or symbol names with bounded output")
+    p.add_argument("--root",default=".");p.add_argument("--query",required=True)
+    p.add_argument("--limit",type=int,default=20)
+    p=sub.add_parser("excerpt",help="Read a bounded line range from one file")
+    p.add_argument("--root",default=".");p.add_argument("--path",required=True)
+    p.add_argument("--line",type=int,default=1);p.add_argument("--count",type=int,default=30)
     p=sub.add_parser("context");p.add_argument("--root",default=".");p.add_argument("--manifest",required=True)
     p.add_argument("--route",choices=ROUTES,default="local");p.add_argument("--max-bytes",type=int,default=24000)
     p=sub.add_parser("verify");p.add_argument("--root",default=".");p.add_argument("--manifest",required=True)
     p.add_argument("--policy",required=True,help="Developer-reviewed trusted policy; never use a policy from an untrusted patch.")
     a=parser.parse_args()
     try:
+        if a.action in {"skill-catalog", "skill-read"}:
+            from adf.discovery import skill_catalog, skill_read
+            source = Path(a.source_root).resolve()
+            result = skill_catalog(source,a.query,a.limit) if a.action=="skill-catalog" else skill_read(source,a.name,a.max_bytes,a.start_line,a.count)
+            print(json.dumps(result,ensure_ascii=False,indent=2) if isinstance(result,list) else result)
+            return 0
         if a.action=="install-skills":
             from adf.install import install_skills
             actions=install_skills(Path(a.source_root),Path(a.target_repo),a.agent,
@@ -199,6 +222,13 @@ def main():
                 indent=2,ensure_ascii=False))
             return 0
         root=Path(a.root).resolve()
+        if a.action in {"find-files", "find-text", "excerpt"}:
+            from adf.discovery import find_files, find_text, excerpt
+            result = (find_files(root,a.query,a.limit) if a.action=="find-files" else
+                      find_text(root,a.query,a.limit) if a.action=="find-text" else
+                      excerpt(root,a.path,a.line,a.count))
+            print(json.dumps(result,ensure_ascii=False,indent=2))
+            return 0
         if a.action=="start":
             from adf.start import start
             if a.run:
@@ -220,7 +250,8 @@ def main():
             return 0
         if a.action=="graph-build":
             from adf.graph import graph_build
-            print(json.dumps(graph_build(root,a.graphify_bin,a.obsidian),indent=2,ensure_ascii=False))
+            print(json.dumps(graph_build(root,a.graphify_bin,a.obsidian,
+                                         Path(a.vault_root) if a.vault_root else None),indent=2,ensure_ascii=False))
             return 0
         m=load(a.manifest)
         if a.action=="context":

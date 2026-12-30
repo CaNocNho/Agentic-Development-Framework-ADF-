@@ -19,8 +19,9 @@ def _skill_hash(path: Path) -> str:
 
 CODEX_INSTRUCTIONS = """# ADF trong Codex UI
 
-- Ở phản hồi đầu tiên của mỗi phiên chat, đọc `README.md` nếu có, tóm tắt repo trong tối đa 5 gạch đầu dòng rồi xử lý yêu cầu hiện tại. Không quét toàn repo khi chưa cần.
-- Tự chọn skill phù hợp trong `.agents/skills/` theo yêu cầu; người dùng không cần gọi `/adf-start` hoặc biết tên skill. Chỉ đọc nội dung skill được chọn.
+- Với mỗi prompt mới, đọc `README.md`/spec và `.adf/` liên quan ở chế độ chỉ đọc. Dùng `adf.cmd skill-catalog --limit 13` để xem metadata 13 skill ADF; khi cần skill bên thứ ba, dùng `adf.cmd skill-catalog --query TU_KHOA --limit 5`. Chọn tối đa 3 skill, chỉ mở đúng skill đã chọn bằng `adf.cmd skill-read --name TEN`. Nếu skill quá lớn, đọc từng phần bằng `--start-line` và `--count`.
+- Trước khi thực hiện, nêu tên skill, lý do ngắn, kế hoạch và file/lệnh dự kiến; dừng chờ người dùng duyệt một lần cho prompt đó. Chỉ khảo sát file liên quan trước khi duyệt; chưa sửa file, chạy app hoặc tạo graph. Nếu prompt mơ hồ, đề xuất 1–3 skill để người dùng chọn.
+- Sau khi được duyệt, ưu tiên `.adf/`, README/spec; dùng `adf.cmd memory-search`, `find-files`, `find-text`, `excerpt` để truy vấn có giới hạn. Dùng `adf-graphify` cho quan hệ hàm. Không tự viết script truy vấn mới cho việc thông thường.
 - Việc đọc repo/chạy app local dùng `adf-repo`. Việc sửa nhỏ không cần tạo task. Với việc dài hoặc cần bàn giao, tạo checkpoint trong `.adf/` bằng `adf.cmd start` từ CMD; dùng ID mới và không ghi đè task cũ.
 - Trong Codex UI, luôn gọi `adf.cmd` ở root repo thay cho lệnh `adf` trần; launcher này không cần thêm CLI vào PATH và được ưu tiên nếu một skill cũ còn nhắc tới lệnh `adf`.
 - Mặc định phân loại dữ liệu là `restricted`; chỉ đọc file liên quan, không gửi bí mật hoặc dữ liệu production. Quyết định lớn về kiến trúc, dữ liệu, auth, dependency hoặc phạm vi cần người dùng duyệt.

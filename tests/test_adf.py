@@ -13,6 +13,8 @@ from adf.start import start, search, record_error
 from adf.runner import command
 from adf.install import install_skills
 from adf.graph import graph_build
+from adf.discovery import skill_catalog, skill_read, find_files, find_text, excerpt
+from adf.vault import sync_vault
 
 class ADFTests(unittest.TestCase):
     def setUp(self):
@@ -27,6 +29,31 @@ class ADFTests(unittest.TestCase):
                 "checks":{"unit":{"argv":["$PYTHON","-c","print('passed')"]}}}
     def test_context_valid(self):
         self.assertIn("business rule",context_pack(self.root,self.m,"cloud",1000))
+    def test_bounded_discovery_and_skill_lookup(self):
+        source=Path(__file__).resolve().parents[1]
+        self.assertTrue(any(row["name"]=="adf-context" for row in skill_catalog(source,"context")))
+        self.assertIn("name: adf-context",skill_read(source,"adf-context"))
+        self.assertIn("name: adf-context",skill_read(source,"adf-context",200,1,3))
+        with self.assertRaises(ValueError): skill_read(source,"../other")
+        self.assertEqual(["src/a.txt"],find_files(self.root,"a.txt"))
+        self.assertEqual(1,find_text(self.root,"business",1)[0]["line"])
+        self.assertEqual(["business rule"],excerpt(self.root,"src/a.txt",1,1)["lines"])
+        with self.assertRaises(ValueError): excerpt(self.root,"../outside")
+    def test_shared_vault_preserves_handwritten_and_edited_notes(self):
+        generated=self.root/"generated"
+        generated.mkdir()
+        (generated/"graph.canvas").write_text("v1",encoding="utf-8")
+        vault=self.root/"vault"
+        vault.mkdir()
+        first=sync_vault(self.root,generated,vault)
+        location=Path(first["vault"])
+        (location.parent/"My note.md").write_text("handwritten",encoding="utf-8")
+        (generated/"graph.canvas").write_text("v2",encoding="utf-8")
+        sync_vault(self.root,generated,vault)
+        self.assertEqual("handwritten",(location.parent/"My note.md").read_text())
+        (location/"graph.canvas").write_text("my edit",encoding="utf-8")
+        with self.assertRaises(ValueError): sync_vault(self.root,generated,vault)
+        self.assertEqual("my edit",(location/"graph.canvas").read_text())
     def test_start_creates_restricted_memory(self):
         path=start(self.root,"Build an app","TASK-1")
         task=json.loads(path.read_text(encoding="utf-8"))
@@ -162,7 +189,9 @@ class ADFTests(unittest.TestCase):
                 canvas.write_text("{}")
             return SimpleNamespace(returncode=0,stderr="")
         with patch("adf.graph.subprocess.run",side_effect=run):
-            result=graph_build(self.root,str(binary),obsidian=True)
+            vault=self.root/"vault"
+            vault.mkdir()
+            result=graph_build(self.root,str(binary),obsidian=True,vault_root=vault)
         self.assertEqual(2,len(calls))
         self.assertTrue(Path(result["graph"]).is_file())
         self.assertTrue((Path(result["vault"])/"graph.canvas").is_file())

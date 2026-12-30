@@ -6,7 +6,7 @@ import subprocess
 
 
 def graph_build(root: Path, graphify_bin: str | None = None,
-                obsidian: bool = False) -> dict:
+                obsidian: bool = False, vault_root: Path | None = None) -> dict:
     root = root.resolve()
     if not root.is_dir():
         raise ValueError("Repository directory does not exist")
@@ -43,5 +43,6 @@ def graph_build(root: Path, graphify_bin: str | None = None,
             raise ValueError(f"Obsidian export failed (exit {export.returncode}): {export.stderr[-1200:]}")
         if not (vault_dir / "graph.canvas").is_file():
             raise ValueError("Obsidian export reported success without graph.canvas")
-        result["vault"] = str(vault_dir)
+        from adf.vault import sync_vault, DEFAULT_VAULT
+        result.update(sync_vault(root, vault_dir, vault_root or DEFAULT_VAULT))
     return result
