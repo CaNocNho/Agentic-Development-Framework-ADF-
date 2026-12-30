@@ -67,6 +67,8 @@ Với model cục bộ đã cấu hình cho Codex, dùng `--run --route local --
 - CLI Python dùng thư viện chuẩn: tạo tác vụ, tìm memory, ghi lỗi quan sát được, tạo gói context giới hạn dung lượng và chạy các kiểm tra đã cấu hình.
 - Skill ADF có thể cài vào từng repo; skill bên thứ ba nằm trong `third_party/skills/` và chỉ được cài khi bạn chọn.
 - `adf-graphify` tra cứu graph mã nguồn cục bộ theo nhu cầu; ba skill định dạng Obsidian là tùy chọn. Xem [hướng dẫn tích hợp](docs/LOCAL_INTEGRATIONS.md#graphify-và-obsidian-tùy-chọn).
+- Khi bạn yêu cầu sơ đồ hàm, `adf.cmd graph-build --root . --graphify-bin <graphify.exe> --obsidian` lập chỉ mục code ở máy local, xuất tạm trong `.adf/` rồi đồng bộ note sang vault chung. Graphify runtime cần cài riêng; chỉ tải source repo chưa làm lệnh có thể chạy.
+- MVP chọn skill: Codex khảo sát file liên quan ở chế độ chỉ đọc, nêu tối đa 3 skill và kế hoạch rồi chờ bạn duyệt một lần cho mỗi prompt. `adf.cmd skill-catalog`/`skill-read` lấy skill từ kho ADF; `find-files`/`find-text`/`excerpt` truy vấn ngữ cảnh giới hạn thay cho script tự viết. Xem [bài nghiệm thu](docs/SKILL_ROUTING_MVP.md). Khi được yêu cầu Graphify, ADF đồng bộ note sinh tự động vào vault chung `D:\vinhvn\AI-Knowledge\Agent-Knowledge\`, giữ note viết tay.
 - Template cho thay đổi, ADR, bàn giao và bằng chứng; ví dụ CI và benchmark tình huống tổng hợp.
 - Năm nguồn công cụ được mô tả trong [bản đồ tích hợp](docs/LOCAL_INTEGRATIONS.md): Agent Skills, Archify, Mermaid, Serena và Spec Kit. ADF không tự cài hoặc chạy các công cụ đó.
 

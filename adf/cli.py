@@ -171,6 +171,8 @@ def main():
     p.add_argument("--source-root",required=True);p.add_argument("--target-repo",required=True)
     p.add_argument("--agent",choices=("codex","claude","both"),default="codex")
     p.add_argument("--external-skill",action="append",default=[])
+    p.add_argument("--update-adf-skill",action="append",default=[],
+                   help="Replace one installed ADF skill after saving its previous files in .adf/skill-backups")
     p.add_argument("--dry-run",action="store_true")
     p=sub.add_parser("memory-search",help="Search bounded repo-local task summaries")
     p.add_argument("--root",default=".");p.add_argument("--query",required=True)
@@ -178,21 +180,55 @@ def main():
     p=sub.add_parser("error-add",help="Record an observed agent error in repo-local memory")
     p.add_argument("--root",default=".");p.add_argument("--id",required=True)
     p.add_argument("--symptom",required=True);p.add_argument("--evidence",required=True)
+    p=sub.add_parser("graph-build",help="Build a local code-only graph and optional Obsidian vault")
+    p.add_argument("--root",default=".");p.add_argument("--graphify-bin")
+    p.add_argument("--obsidian",action="store_true")
+    p.add_argument("--vault-root",help="Existing shared Obsidian vault")
+    p=sub.add_parser("skill-catalog",help="List short ADF and external skill metadata")
+    p.add_argument("--source-root",default=str(Path(__file__).resolve().parents[1]))
+    p.add_argument("--query",default="");p.add_argument("--limit",type=int,default=20)
+    p=sub.add_parser("skill-read",help="Read one selected skill with a byte limit")
+    p.add_argument("--source-root",default=str(Path(__file__).resolve().parents[1]))
+    p.add_argument("--name",required=True);p.add_argument("--max-bytes",type=int,default=16000)
+    p.add_argument("--start-line",type=int,default=1);p.add_argument("--count",type=int)
+    p=sub.add_parser("find-files",help="Find matching file names with bounded output")
+    p.add_argument("--root",default=".");p.add_argument("--query",required=True)
+    p.add_argument("--limit",type=int,default=30)
+    p=sub.add_parser("find-text",help="Find literal text or symbol names with bounded output")
+    p.add_argument("--root",default=".");p.add_argument("--query",required=True)
+    p.add_argument("--limit",type=int,default=20)
+    p=sub.add_parser("excerpt",help="Read a bounded line range from one file")
+    p.add_argument("--root",default=".");p.add_argument("--path",required=True)
+    p.add_argument("--line",type=int,default=1);p.add_argument("--count",type=int,default=30)
     p=sub.add_parser("context");p.add_argument("--root",default=".");p.add_argument("--manifest",required=True)
     p.add_argument("--route",choices=ROUTES,default="local");p.add_argument("--max-bytes",type=int,default=24000)
     p=sub.add_parser("verify");p.add_argument("--root",default=".");p.add_argument("--manifest",required=True)
     p.add_argument("--policy",required=True,help="Developer-reviewed trusted policy; never use a policy from an untrusted patch.")
     a=parser.parse_args()
     try:
+        if a.action in {"skill-catalog", "skill-read"}:
+            from adf.discovery import skill_catalog, skill_read
+            source = Path(a.source_root).resolve()
+            result = skill_catalog(source,a.query,a.limit) if a.action=="skill-catalog" else skill_read(source,a.name,a.max_bytes,a.start_line,a.count)
+            print(json.dumps(result,ensure_ascii=False,indent=2) if isinstance(result,list) else result)
+            return 0
         if a.action=="install-skills":
             from adf.install import install_skills
             actions=install_skills(Path(a.source_root),Path(a.target_repo),a.agent,
-                                   tuple(a.external_skill),a.dry_run)
+                                   tuple(a.external_skill),a.dry_run,
+                                   update_adf_skills=tuple(a.update_adf_skill))
             print(json.dumps({"actions":actions,
                 "next_step":"Mở phiên Codex UI mới trong repo đích và mô tả yêu cầu. Kiểm tra AGENTS.md nếu báo needs_review; adf.cmd chạy từ CMD ở root repo. Việc nhỏ không cần .adf/tasks."},
                 indent=2,ensure_ascii=False))
             return 0
         root=Path(a.root).resolve()
+        if a.action in {"find-files", "find-text", "excerpt"}:
+            from adf.discovery import find_files, find_text, excerpt
+            result = (find_files(root,a.query,a.limit) if a.action=="find-files" else
+                      find_text(root,a.query,a.limit) if a.action=="find-text" else
+                      excerpt(root,a.path,a.line,a.count))
+            print(json.dumps(result,ensure_ascii=False,indent=2))
+            return 0
         if a.action=="start":
             from adf.start import start
             if a.run:
@@ -211,6 +247,11 @@ def main():
         if a.action=="error-add":
             from adf.start import record_error
             print(record_error(root,a.id,a.symptom,a.evidence))
+            return 0
+        if a.action=="graph-build":
+            from adf.graph import graph_build
+            print(json.dumps(graph_build(root,a.graphify_bin,a.obsidian,
+                                         Path(a.vault_root) if a.vault_root else None),indent=2,ensure_ascii=False))
             return 0
         m=load(a.manifest)
         if a.action=="context":

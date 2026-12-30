@@ -34,6 +34,8 @@ adf install-skills --source-root D:\vinhvn\gitspace\adf_starter --target-repo D:
 
 Skill ADF được chép vào `.agents\skills\` của repo đích. Installer tạo `AGENTS.md` ngắn nếu chưa có để Codex tự áp dụng ADF trong chat; nếu repo đã có `AGENTS.md`, installer **không sửa file đó** mà trả phần đề xuất `needs_review` để bạn ghép sau khi xem. Installer cũng tạo `adf.cmd` ở root repo để gọi CLI ADF bằng Python của ADF ngay trong CMD, không phụ thuộc PATH của terminal. Các skill đã tồn tại được giữ nguyên. Để chọn thêm skill bên thứ ba, lặp tham số `--external-skill`, ví dụ `--external-skill ponytail --external-skill context-optimization`. Xem [danh mục skill](../third_party/README.md) để chọn đúng nhu cầu.
 
+Khi ADF đổi skill đã cài, xem trước với `--dry-run --update-adf-skill adf-graphify`, rồi chạy lại không có `--dry-run`. Installer sao lưu nguyên thư mục skill cũ vào `.adf/skill-backups/` trước khi thay; với các bản cài đã có manifest, nếu bạn sửa skill sau lần cài trước thì trạng thái `modified_preserved` giữ nguyên file đang dùng. Bản cài cũ chưa có manifest cần xem diff/backup khi cập nhật lần đầu. Các skill khác giữ nguyên.
+
 **Cài skill không tạo `.adf` hoặc `TASK-001`.** Với yêu cầu đọc repo/chạy app local trong Codex UI, bạn không cần tạo task. Task chỉ cần cho việc dài hoặc phải bàn giao. Đây là nguyên nhân Codex báo không tìm thấy file khi prompt cũ yêu cầu đọc `.adf/tasks/TASK-001.json` ngay sau khi cài skill.
 
 ## 4. Chat trực tiếp trong Codex UI của VS Code
@@ -99,6 +101,14 @@ set GRAPHIFY_QUERY_LOG_DISABLE=1
 graphify extract . --code-only
 graphify query "module nào gọi hàm xử lý đăng nhập?" --budget 1200
 ```
+
+Khi bạn yêu cầu sơ đồ hàm hoặc vault kiến trúc trong Codex UI, `adf-graphify` hướng dẫn agent gọi CLI ADF từ root repo. Agent tìm runtime trong PATH, sau đó ở `<ADF root>/.adf/tools/graphify/Scripts/graphify.exe`, hoặc dùng đường dẫn bạn chỉ định. Chỉ có source checkout thì chưa đủ. Ví dụ CMD:
+
+```bat
+adf.cmd graph-build --root . --graphify-bin D:\duong-dan-venv\Scripts\graphify.exe --obsidian
+```
+
+Lệnh ép `--code-only` và backend `none`, tạo `.adf/graphify-out/graph.json`, xuất tạm `.adf/architecture-vault/` rồi đồng bộ file do ADF quản lý vào `D:\vinhvn\AI-Knowledge\Agent-Knowledge\ADF\<repo>\generated`. Note viết tay nằm ngoài thư mục `generated` được giữ nguyên; note sinh tự động đã sửa tay sẽ làm đồng bộ dừng để tránh ghi đè. Mở thư mục vault chung trong Obsidian desktop; ADF không tự cài hoặc khởi chạy Obsidian. Repo đích không cần `docs/LOCAL_INTEGRATIONS.md` để skill làm việc vì `adf-graphify/SKILL.md` có hướng dẫn đầy đủ.
 
 Trước khi chạy `extract`, xác định đường dẫn được phép và loại trừ bí mật/dữ liệu production. `--code-only` bỏ qua tài liệu, PDF và media; `GRAPHIFY_BACKEND=none` ngăn tự chọn API key cloud. Kết quả nằm trong `.adf/graphify-out/` của repo. Lệnh `extract` tạo `graph.json`; nếu cần báo cáo cộng đồng, làm theo lệnh `cluster-only` mà Graphify in ra sau khi lập chỉ mục. Graph là chỉ mục tái tạo được, không thay thế spec, source hay memory đã duyệt. Graphify là dependency tùy chọn; nếu chưa cài, dùng `rg`/LSP. Lệnh trên chưa phải bằng chứng tiết kiệm token; cần đo trên cùng tập câu hỏi trước khi kết luận. Xem [nguồn và phiên bản pin](../third_party/README.md).
 
